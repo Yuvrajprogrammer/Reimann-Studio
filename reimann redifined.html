@@ -1,0 +1,2167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Riemann Studio – Interactive Calculus, Trigonometry &amp; Desmos-Grade Graphing Calculator | Yuvraj</title>
+<meta name="description" content="Free interactive calculus working model by Yuvraj. Freehand Riemann Sums, Interactive Unit Circle Trigonometry Lab, and a full Desmos-grade multi-function Graphing &amp; Integral Calculator.">
+<!-- Riemann Studio · Designed and developed solely by Yuvraj (GitHub: Yuvrajprogrammer) · © 2026 -->
+<meta name="author" content="Yuvraj">
+<meta name="copyright" content="© 2026 Yuvraj. All rights reserved.">
+<meta name="theme-color" content="#060a14">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#060a14;
+  --panel:rgba(15,21,40,.82);
+  --dock:rgba(11,16,32,.88);
+  --line:rgba(255,255,255,.11);
+  --tx:#eef2ff;
+  --mut:#8c98bd;
+  --a:#4de1ff;
+  --b:#a77bff;
+  --c:#ffb84d;
+  --g:#5dffb0;
+  --r:#ff6b8b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+body{background:radial-gradient(1100px 650px at 18% -8%,#182552 0,transparent 60%),radial-gradient(900px 600px at 95% 108%,#2b1459 0,transparent 55%),var(--bg)}
+
+#app{position:relative;height:100%;display:flex;flex-direction:column}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;padding:11px 18px 9px;gap:12px;flex-wrap:wrap;z-index:20}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.3px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 small{display:block;font-size:10.5px;font-weight:600;color:var(--mut);letter-spacing:1.1px;text-transform:uppercase;-webkit-text-fill-color:var(--mut)}
+
+.mode-nav{display:flex;background:rgba(10,15,30,.92);border:1px solid var(--line);border-radius:15px;padding:4px;gap:4px;box-shadow:0 8px 26px rgba(0,0,0,.45)}
+.mode-btn{all:unset;cursor:pointer;padding:8px 15px;border-radius:11px;font-size:12.5px;font-weight:700;color:var(--mut);transition:.22s;display:flex;align-items:center;gap:7px;white-space:nowrap}
+.mode-btn:hover{color:var(--tx);background:rgba(255,255,255,.05)}
+.mode-btn.active{background:linear-gradient(135deg,var(--a),var(--b));color:#050d1a;box-shadow:0 4px 16px rgba(77,225,255,.32)}
+
+/* Stat Pills */
+.stat{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:7px 13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-width:98px}
+.card label{display:block;font-size:9.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mut);font-weight:600}
+.card b{font-size:17px;font-variant-numeric:tabular-nums;font-weight:700}
+.card.main b{font-size:21px;background:linear-gradient(90deg,var(--a),var(--g));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Main Stage */
+.stage{position:relative;flex:1;min-height:0;margin:0 14px;border-radius:22px;border:1px solid var(--line);overflow:hidden;background:rgba(7,11,24,.66);box-shadow:0 24px 64px rgba(0,0,0,.5),inset 0 0 90px rgba(77,225,255,.04);display:flex}
+.canvas-wrap{position:relative;flex:1;min-width:0;height:100%}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:none}
+canvas.active{display:block}
+#cv-draw{cursor:crosshair}
+
+#hint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;text-align:center;color:var(--mut);transition:opacity .35s;padding:20px}
+#hint div{font-size:clamp(21px,3.2vw,29px);font-weight:700;color:var(--tx);margin-bottom:8px}
+#hint span{font-size:13.5px;max-width:440px;line-height:1.55}
+
+.hud-pill{position:absolute;left:16px;top:14px;font:600 12.5px/1.35 "JetBrains Mono",ui-monospace,monospace;color:#d6eeff;pointer-events:none;background:rgba(9,14,30,.78);padding:7px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.11);backdrop-filter:blur(12px);box-shadow:0 6px 20px rgba(0,0,0,.38);z-index:8;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Desmos-Style Left Expression Sidebar (Equation Mode Only) */
+#desmos-sidebar{width:355px;max-width:46vw;height:100%;background:rgba(10,15,30,.92);border-right:1px solid rgba(255,255,255,.11);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:none;flex-direction:column;z-index:12;flex-shrink:0}
+#desmos-sidebar.active{display:flex}
+.ds-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);gap:6px}
+.ds-title{font-size:11.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--a)}
+.ds-list{flex:1;overflow-y:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+.ds-list::-webkit-scrollbar{width:5px}
+.ds-list::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:99px}
+
+.expr-card{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:8px 10px;transition:.18s;display:flex;flex-direction:column;gap:7px}
+.expr-card.selected{border-color:rgba(77,225,255,.55);background:rgba(77,225,255,.06);box-shadow:0 4px 18px rgba(77,225,255,.12)}
+.expr-row{display:flex;align-items:center;gap:7px}
+.color-dot{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#050d1a;transition:.15s}
+.color-dot.hidden-fn{opacity:.35;background:transparent !important;color:#fff}
+.expr-input{all:unset;flex:1;min-width:0;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px;font-weight:700;color:#fff;background:rgba(6,10,20,.65);padding:6px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.08)}
+.expr-input:focus{border-color:var(--a)}
+.expr-err{font-size:11px;color:var(--r);font-weight:600;padding-left:29px}
+.expr-meta{display:flex;align-items:center;justify-content:space-between;padding-left:29px;gap:6px;flex-wrap:wrap}
+.int-badge{all:unset;cursor:pointer;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:7px;background:rgba(255,255,255,.06);color:var(--mut);border:1px solid rgba(255,255,255,.08);transition:.15s}
+.int-badge.on{background:linear-gradient(135deg,var(--a),var(--b));color:#050d1a;border-color:transparent}
+.expr-val{font-family:"JetBrains Mono",monospace;font-size:11px;color:#b7c5eb}
+.del-btn{all:unset;cursor:pointer;color:var(--mut);font-size:13px;padding:3px 6px;border-radius:6px}
+.del-btn:hover{color:var(--r);background:rgba(255,107,139,.12)}
+
+/* Auto Parameter Sliders inside Desmos Sidebar */
+.param-box{background:rgba(167,123,255,.07);border:1px solid rgba(167,123,255,.24);border-radius:12px;padding:7px 10px;display:flex;flex-direction:column;gap:5px}
+.param-top{display:flex;align-items:center;justify-content:space-between;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700}
+.param-top span b{color:var(--c)}
+
+/* Touch Math Keypad */
+#math-keypad{background:rgba(7,11,24,.96);border-top:1px solid rgba(255,255,255,.1);padding:8px;display:none;grid-template-columns:repeat(6,1fr);gap:5px}
+#math-keypad.open{display:grid}
+.kp-btn{all:unset;cursor:pointer;text-align:center;padding:6px 2px;border-radius:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:#dce8ff;transition:.12s}
+.kp-btn:hover{background:rgba(77,225,255,.2);border-color:var(--a);color:#fff}
+
+/* Viewport Controls Overlay on Equation Canvas */
+#eq-view-btns{position:absolute;right:14px;top:14px;display:none;flex-direction:column;gap:6px;z-index:9}
+#eq-view-btns.active{display:flex}
+
+/* Collapsible Trig Guide Drawer */
+#trig-guide{position:absolute;right:16px;top:14px;width:min(380px,calc(100% - 32px));max-height:calc(100% - 28px);overflow-y:auto;background:rgba(10,16,34,.95);border:1px solid rgba(77,225,255,.32);border-radius:18px;padding:16px 18px;backdrop-filter:blur(20px);box-shadow:0 20px 50px rgba(0,0,0,.72);z-index:25;display:none;font-size:12.5px;line-height:1.55;color:#d6def5}
+#trig-guide.open{display:block;animation:rise .22s ease}
+#trig-guide h3{margin:0 0 8px;font-size:15px;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;justify-content:space-between;align-items:center}
+#trig-guide .sec{font-size:10.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--c);font-weight:800;margin:10px 0 4px}
+#trig-guide .pill{background:rgba(77,225,255,.1);border:1px solid rgba(77,225,255,.22);border-radius:10px;padding:8px 10px;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:#fff;margin:6px 0}
+#trig-guide p{margin:4px 0;color:#b8c3e0}
+
+/* Floating Glassmorphic Dock */
+#dock{margin:10px 14px 12px;background:var(--dock);border:1px solid rgba(255,255,255,.11);border-radius:20px;padding:10px 16px 8px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 16px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;z-index:20}
+.dock-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.mode-controls{display:none;flex-wrap:wrap;align-items:center;gap:9px 14px;width:100%}
+.mode-controls.active{display:flex}
+
+.slider-pill{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:5px 11px;transition:.2s}
+.slider-pill:hover{border-color:rgba(77,225,255,.35);background:rgba(77,225,255,.05)}
+.slider-pill .lbl{font-size:11.5px;font-weight:700;color:var(--mut);letter-spacing:.3px;white-space:nowrap}
+.slider-pill .val{font-size:12px;font-weight:800;color:var(--a);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;font-family:"JetBrains Mono",monospace}
+
+input[type=range]{-webkit-appearance:none;appearance:none;width:120px;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--a),var(--b));outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(77,225,255,.32),0 3px 10px rgba(0,0,0,.55);cursor:grab;transition:transform .12s}
+input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.18)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(77,225,255,.32);cursor:grab}
+
+.seg{display:flex;background:rgba(7,11,22,.78);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{all:unset;cursor:pointer;padding:6px 10px;border-radius:9px;font-size:12px;font-weight:700;color:var(--mut);transition:.18s;white-space:nowrap}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:linear-gradient(135deg,var(--a),var(--b));color:#050d1a;box-shadow:0 2px 10px rgba(77,225,255,.25)}
+
+.icon-btn{all:unset;cursor:pointer;padding:6px 12px;border-radius:11px;font-size:12px;font-weight:700;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--tx);transition:.18s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.icon-btn:hover{border-color:var(--a);background:rgba(77,225,255,.1);transform:translateY(-1px)}
+.icon-btn.play{background:linear-gradient(135deg,var(--a),var(--b));color:#050d1a;border:0;box-shadow:0 4px 14px rgba(77,225,255,.28)}
+.icon-btn.on{border-color:var(--a);background:rgba(77,225,255,.16);color:var(--a)}
+
+.chip{all:unset;cursor:pointer;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:#cfe9ff;transition:.15s}
+.chip:hover{background:rgba(77,225,255,.18);border-color:var(--a)}
+
+.sp{flex:1}
+.credit{text-align:center;font-size:11px;color:var(--mut);letter-spacing:1.3px;text-transform:uppercase;border-top:1px solid rgba(255,255,255,.06);padding-top:5px}
+.credit b{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+
+/* Splash Screen */
+#splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;cursor:pointer;
+background:radial-gradient(900px 600px at 20% 0,#1b2a5e 0,transparent 60%),radial-gradient(800px 600px at 100% 100%,#34176b 0,transparent 55%),#070b16;transition:opacity .9s ease,visibility .9s}
+#splash.out{opacity:0;visibility:hidden}
+#splash .bars{display:flex;align-items:flex-end;gap:5px;height:110px;margin-bottom:14px}
+#splash .bars i{display:block;width:12px;border-radius:4px 4px 0 0;background:linear-gradient(180deg,#4de1ff,#a77bff);transform-origin:bottom;transform:scaleY(0);animation:grow .9s cubic-bezier(.2,.8,.2,1) forwards;box-shadow:0 0 14px rgba(77,225,255,.35)}
+@keyframes grow{to{transform:scaleY(1)}}
+#splash .sym{font-size:clamp(60px,12vw,110px);line-height:1;font-weight:300;background:linear-gradient(90deg,#4de1ff,#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:fade .8s .3s forwards}
+#splash .ttl{font-size:clamp(30px,6vw,56px);font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#4de1ff,#a77bff);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:rise .9s 1s forwards}
+#splash .by{font-size:clamp(14px,2.4vw,20px);color:#b7c0dd;letter-spacing:3px;text-transform:uppercase;opacity:0;animation:rise .9s 1.9s forwards}
+#splash .by b{color:#fff;font-weight:700}
+#splash .skip{position:absolute;bottom:34px;font-size:13px;font-weight:600;color:#9fb0e0;letter-spacing:3px;text-transform:uppercase;opacity:0;animation:fade .6s 2.6s forwards,pulse 2s 3.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@keyframes fade{to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+@media(max-width:860px){
+  header{padding:9px 12px}
+  .stat{justify-content:flex-start}
+  input[type=range]{width:90px}
+  .card{min-width:82px;padding:6px 9px}
+  .card b{font-size:15px}
+  .card.main b{font-size:18px}
+  #dock{margin:8px 10px 10px;padding:9px 12px 7px}
+  #desmos-sidebar{width:255px}
+}
+</style>
+</head>
+<body>
+
+<!-- Animated Intro Splash -->
+<div id="splash" role="presentation">
+  <div class="bars" id="sbars"></div>
+  <div class="sym">∫</div>
+  <div class="ttl">Riemann Studio</div>
+  <div class="by">Made solely by <b>Yuvraj</b></div>
+  <div class="skip">Tap anywhere to enter</div>
+</div>
+<script>
+(function(){
+  var s=document.getElementById('splash'),b=document.getElementById('sbars'),i,h;
+  for(i=0;i<16;i++){
+    h=Math.round(28+70*Math.abs(Math.sin(i/15*Math.PI*0.95+0.2)));
+    var e=document.createElement('i');
+    e.style.height=h+'px';
+    e.style.animationDelay=(i*0.06)+'s';
+    b.appendChild(e);
+  }
+  function go(){
+    s.classList.add('out');
+    setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},1000);
+  }
+  s.addEventListener('click',go);
+  document.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')go();});
+  console.log('%cRiemann Studio · Made solely by Yuvraj','font:700 14px sans-serif;color:#4de1ff');
+})();
+</script>
+
+<div id="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <h1>Riemann Studio<small id="sub-title">Draw any shape · watch rectangles find its area</small></h1>
+      <nav class="mode-nav" aria-label="Workspace Modes">
+        <button class="mode-btn active" data-mode="draw">✏️ Freehand</button>
+        <button class="mode-btn" data-mode="trig">🌊 Trig Lab</button>
+        <button class="mode-btn" data-mode="eq">∫ Graphing Calculator</button>
+      </nav>
+    </div>
+
+    <div class="stat">
+      <div class="card main"><label id="lbl-main">Riemann Area</label><b id="rArea">—</b></div>
+      <div class="card"><label id="lbl-ref">Exact / Ref</label><b id="ref">—</b></div>
+      <div class="card"><label id="lbl-err">Error %</label><b id="err">—</b></div>
+    </div>
+  </header>
+
+  <!-- Central Visual Stage -->
+  <div class="stage">
+    <!-- Desmos-Style Left Expression Sidebar (Equation Mode Only) -->
+    <aside id="desmos-sidebar" aria-label="Expressions & Functions List">
+      <div class="ds-top">
+        <span class="ds-title">Expressions</span>
+        <div style="display:flex;gap:5px">
+          <button class="icon-btn" id="btn-toggle-kp" style="padding:4px 9px" title="Toggle Math Keypad">⌨️ Keys</button>
+          <button class="icon-btn play" id="btn-add-fn" style="padding:4px 10px">+ Add Function</button>
+        </div>
+      </div>
+      <div class="ds-list" id="expr-list"></div>
+      <div id="math-keypad" aria-label="Special Math Functions Keypad">
+        <button class="kp-btn" data-ins="sin(">sin</button>
+        <button class="kp-btn" data-ins="cos(">cos</button>
+        <button class="kp-btn" data-ins="tan(">tan</button>
+        <button class="kp-btn" data-ins="sqrt(">√</button>
+        <button class="kp-btn" data-ins="^">xʸ</button>
+        <button class="kp-btn" data-ins="pi">π</button>
+        <button class="kp-btn" data-ins="ln(">ln</button>
+        <button class="kp-btn" data-ins="exp(">eˣ</button>
+        <button class="kp-btn" data-ins="abs(">|x|</button>
+        <button class="kp-btn" data-ins="gamma(">Γ(x)</button>
+        <button class="kp-btn" data-ins="erf(">erf</button>
+        <button class="kp-btn" data-ins="zeta(">ζ(x)</button>
+        <button class="kp-btn" data-ins="lambertw(">W₀</button>
+        <button class="kp-btn" data-ins="besselj(0,">J₀(x)</button>
+        <button class="kp-btn" data-ins="sinc(">sinc</button>
+        <button class="kp-btn" data-ins="sinh(">sinh</button>
+        <button class="kp-btn" data-ins="floor(">⌊x⌋</button>
+        <button class="kp-btn" data-ins="!">n!</button>
+      </div>
+    </aside>
+
+    <!-- Canvases -->
+    <div class="canvas-wrap">
+      <canvas id="cv-draw" class="active"></canvas>
+      <canvas id="cv-trig"></canvas>
+      <canvas id="cv-eq"></canvas>
+
+      <div id="hint">
+        <div>Draw any shape</div>
+        <span>Hold and drag anywhere across the X and Y axes—or pick a preset below. Open shapes snap shut automatically!</span>
+      </div>
+
+      <div class="hud-pill" id="hud-formula" style="display:none"></div>
+
+      <!-- Desmos Graph Viewport Controls -->
+      <div id="eq-view-btns">
+        <button class="icon-btn" id="eq-zoom-in" title="Zoom In">+</button>
+        <button class="icon-btn" id="eq-zoom-out" title="Zoom Out">−</button>
+        <button class="icon-btn" id="eq-reset-view" title="Reset Home View">⌂</button>
+      </div>
+
+      <!-- Collapsible Trig Guide Drawer -->
+      <aside id="trig-guide" aria-label="How Trigonometry and Riemann Integrals Work">
+        <h3>
+          <span>How Trig &amp; Integrals Work</span>
+          <button class="icon-btn" id="close-guide" style="padding:3px 9px">✕</button>
+        </h3>
+        <div class="sec">1. Drag the Unit Circle Handle</div>
+        <p>Grab the glowing white handle right on the <b>Unit Circle</b> and drag it around! Its coordinates <b>(cos θ, sin θ)</b> project dashed guide lines directly onto the wave.</p>
+        <div class="sec">2. Riemann Slices Under Waves</div>
+        <div class="pill">∫ₐᵇ f(x) dx = lim (n→∞) Σ f(xᵢ*) · Δx</div>
+        <p>Slices above the X-axis add <b style="color:#5dffb0">positive area</b>; slices below add <b style="color:#ffb84d">negative signed area</b>.</p>
+        <div class="sec">3. Antiderivative Rules</div>
+        <div class="pill" id="trig-anti-pill">∫ sin(x) dx = −cos(x) + C</div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Unified Floating Glassmorphic Dock -->
+  <div id="dock">
+    <!-- ROW 1: Shared Tactile Rectangle Slider + Sum Rule Pill -->
+    <div class="dock-row">
+      <div class="slider-pill" style="flex:1;min-width:210px">
+        <span class="lbl">Rectangles (n)</span>
+        <input id="n-slider" type="range" min="1" max="300" value="40" style="flex:1;min-width:90px">
+        <span class="val" id="n-val">40</span>
+        <button class="icon-btn play" id="btn-grow" style="padding:5px 11px" title="Animate rectangles from 1 to 300">▶ 1 → 300</button>
+      </div>
+
+      <div class="seg" id="method-seg" title="Rectangle sampling rule">
+        <button data-m="left">Left</button>
+        <button data-m="mid" class="on">Mid</button>
+        <button data-m="right">Right</button>
+        <button data-m="low">Lower</button>
+        <button data-m="up">Upper</button>
+      </div>
+    </div>
+
+    <!-- ROW 2A: FREEHAND DRAW CONTROLS -->
+    <div class="mode-controls active" id="ctrl-draw">
+      <div class="seg" id="preset-seg">
+        <button data-p="free" class="on">✏️ Freehand</button>
+        <button data-p="circle">◯ Circle</button>
+        <button data-p="heart">♥ Heart</button>
+        <button data-p="star">★ Star</button>
+        <button data-p="hump">⛰ Hump</button>
+      </div>
+      <label class="icon-btn" style="cursor:pointer"><input type="checkbox" id="chk-grid" checked style="accent-color:#4de1ff"> Grid</label>
+      <label class="icon-btn" style="cursor:pointer"><input type="checkbox" id="chk-axes" checked style="accent-color:#5dffb0"> Axes</label>
+      <div class="sp"></div>
+      <button class="icon-btn" id="btn-sweep">✨ Sweep</button>
+      <button class="icon-btn" id="btn-clear">🗑 Clear</button>
+    </div>
+
+    <!-- ROW 2B: TRIGONOMETRY LAB CONTROLS -->
+    <div class="mode-controls" id="ctrl-trig">
+      <div class="seg" id="trig-fn-seg">
+        <button data-fn="sin" class="on">sin</button>
+        <button data-fn="cos">cos</button>
+        <button data-fn="tan">tan</button>
+        <button data-fn="csc">csc</button>
+        <button data-fn="sec">sec</button>
+        <button data-fn="cot">cot</button>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">Amp A</span>
+        <input id="trig-amp" type="range" min="0.5" max="2.5" step="0.1" value="1" style="width:72px">
+        <span class="val" id="trig-amp-v">1.0</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">Freq B</span>
+        <input id="trig-freq" type="range" min="0.5" max="3" step="0.5" value="1" style="width:72px">
+        <span class="val" id="trig-freq-v">1.0</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">Phase C</span>
+        <input id="trig-phase" type="range" min="-3.14" max="3.14" step="0.157" value="0" style="width:72px">
+        <span class="val" id="trig-phase-v">0.0</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">From a</span>
+        <input id="trig-a" type="range" min="-8" max="7" step="1" value="0" style="width:68px">
+        <span class="val" id="trig-a-v">0</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">To b</span>
+        <input id="trig-b" type="range" min="-7" max="8" step="1" value="4" style="width:68px">
+        <span class="val" id="trig-b-v">π</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">Angle θ</span>
+        <input id="trig-theta" type="range" min="0" max="6.283185" step="0.02" value="0.8" style="width:78px">
+        <span class="val" id="trig-theta-v">46°</span>
+        <button class="icon-btn on" id="trig-spin" style="padding:4px 8px" title="Toggle Auto-Rotate">⟳</button>
+      </div>
+
+      <button class="icon-btn" id="btn-trig-guide">📖 How It Works</button>
+      <label class="icon-btn" style="cursor:pointer"><input type="checkbox" id="chk-trig-axes" checked style="accent-color:#5dffb0"> Axes</label>
+    </div>
+
+    <!-- ROW 2C: DESMOS GRAPHING CALCULATOR CONTROLS -->
+    <div class="mode-controls" id="ctrl-eq">
+      <div style="display:flex;gap:5px;flex-wrap:wrap" id="eq-chips">
+        <button class="chip" data-eq="a*sin(b*x) + 1.5" data-a="0" data-b="6.28">a·sin(bx)+1.5</button>
+        <button class="chip" data-eq="gamma(x)" data-a="0.5" data-b="4">Γ(x) Gamma</button>
+        <button class="chip" data-eq="erf(x)" data-a="-2" data-b="2">erf(x)</button>
+        <button class="chip" data-eq="besselj(0, x)" data-a="0" data-b="8">J₀(x) Bessel</button>
+        <button class="chip" data-eq="exp(-x^2) * cos(3*x)" data-a="-2.5" data-b="2.5">Wave Packet</button>
+        <button class="chip" data-eq="lambertw(x)" data-a="0" data-b="4">W₀(x) Lambert</button>
+      </div>
+
+      <div class="sp"></div>
+
+      <div class="slider-pill">
+        <span class="lbl">Lower a</span>
+        <input id="eq-a-sl" type="range" min="-8" max="7.5" step="0.25" value="0" style="width:86px">
+        <span class="val" id="eq-a-v">0.00</span>
+      </div>
+
+      <div class="slider-pill">
+        <span class="lbl">Upper b</span>
+        <input id="eq-b-sl" type="range" min="-7.5" max="8" step="0.25" value="3" style="width:86px">
+        <span class="val" id="eq-b-v">3.00</span>
+      </div>
+      <label class="icon-btn" style="cursor:pointer"><input type="checkbox" id="chk-eq-axes" checked style="accent-color:#5dffb0"> Axes</label>
+    </div>
+
+    <div class="credit">Made solely by <b>Yuvraj</b> · © 2026 Yuvraj · All rights reserved</div>
+  </div>
+</div>
+
+<script>
+(()=>{
+  const $ = id => document.getElementById(id);
+  let activeMode = 'draw';
+  let animGrowT = null;
+
+  const modeState = {
+    draw: { n: 40, method: 'mid' },
+    trig: { n: 24, method: 'mid' },
+    eq:   { n: 32, method: 'mid' }
+  };
+
+  const modeMeta = {
+    draw: { sub: 'Draw any shape · watch rectangles find its area', labels: ['Riemann Area', 'Exact / Ref', 'Error %'] },
+    trig: { sub: 'Interactive Unit Circle · drag θ handle & integrate waves', labels: ['Net Integral', 'Exact Integral', 'Geometric Area'] },
+    eq:   { sub: 'Desmos-Grade Graphing Calculator · pan, zoom, trace & integrate any function', labels: ['Riemann Area', 'Exact Integral', 'Error %'] }
+  };
+
+  function syncSharedDock() {
+    const st = modeState[activeMode];
+    $('n-slider').value = st.n;
+    $('n-val').textContent = st.n;
+    [...$('method-seg').children].forEach(b => b.classList.toggle('on', b.dataset.m === st.method));
+  }
+
+  function switchMode(mode) {
+    if (animGrowT) { cancelAnimationFrame(animGrowT); animGrowT = null; }
+    activeMode = mode;
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.querySelectorAll('canvas').forEach(c => c.classList.toggle('active', c.id === 'cv-' + mode));
+    document.querySelectorAll('.mode-controls').forEach(c => c.classList.toggle('active', c.id === 'ctrl-' + mode));
+
+    $('desmos-sidebar').classList.toggle('active', mode === 'eq');
+    $('eq-view-btns').classList.toggle('active', mode === 'eq');
+
+    const meta = modeMeta[mode];
+    $('sub-title').textContent = meta.sub;
+    $('lbl-main').textContent  = meta.labels[0];
+    $('lbl-ref').textContent   = meta.labels[1];
+    $('lbl-err').textContent   = meta.labels[2];
+
+    $('hint').style.display = mode === 'draw' ? 'flex' : 'none';
+    if (mode !== 'trig') $('trig-guide').classList.remove('open');
+
+    syncSharedDock();
+
+    requestAnimationFrame(() => {
+      if (mode === 'draw') { resizeCanvas(cvDraw, ctxD, 'draw'); if (drawClosed) updateDrawStats(); else resetStats(); }
+      if (mode === 'trig') { resizeCanvas(cvTrig, ctxT, 'trig'); updateTrigStats(); }
+      if (mode === 'eq')   { resizeCanvas(cvEq, ctxE, 'eq');     updateEqStats(); }
+    });
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+
+  function resetStats() {
+    ['rArea','ref','err'].forEach(id => $(id).textContent = '—');
+    $('hud-formula').style.display = 'none';
+  }
+
+  $('n-slider').oninput = e => {
+    const val = parseInt(e.target.value, 10);
+    modeState[activeMode].n = val;
+    $('n-val').textContent = val;
+    if (activeMode === 'draw' && drawClosed) { progDraw = 1; updateDrawStats(); }
+    if (activeMode === 'trig') updateTrigStats();
+    if (activeMode === 'eq')   updateEqStats();
+  };
+
+  $('method-seg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    modeState[activeMode].method = b.dataset.m;
+    syncSharedDock();
+    if (activeMode === 'draw' && drawClosed) { convDraw = null; updateDrawStats(); }
+    if (activeMode === 'trig') updateTrigStats();
+    if (activeMode === 'eq')   updateEqStats();
+  };
+
+  $('btn-grow').onclick = () => {
+    if (activeMode === 'draw' && !drawClosed) return;
+    if (animGrowT) cancelAnimationFrame(animGrowT);
+    const t0 = performance.now(), D = 7000;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / D);
+      const val = Math.max(1, Math.round(Math.exp(k * Math.log(300))));
+      modeState[activeMode].n = val;
+      $('n-slider').value = val;
+      $('n-val').textContent = val;
+      if (activeMode === 'draw') { progDraw = 1; updateDrawStats(); }
+      if (activeMode === 'trig') updateTrigStats();
+      if (activeMode === 'eq')   updateEqStats();
+      if (k < 1) animGrowT = requestAnimationFrame(step);
+      else animGrowT = null;
+    };
+    animGrowT = requestAnimationFrame(step);
+  };
+
+  const dims = { draw: { w: 0, h: 0 }, trig: { w: 0, h: 0 }, eq: { w: 0, h: 0 } };
+  function resizeCanvas(cv, ctx, key) {
+    const r = cv.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    dims[key].w = r.width;
+    dims[key].h = r.height;
+    cv.width = r.width * dpr;
+    cv.height = r.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener('resize', () => {
+    resizeCanvas(cvDraw, ctxD, 'draw');
+    resizeCanvas(cvTrig, ctxT, 'trig');
+    resizeCanvas(cvEq, ctxE, 'eq');
+  });
+
+  // =========================================================================
+  // UNIVERSAL MATHEMATICAL FUNCTION ENGINE ("Every Function in Existence")
+  // =========================================================================
+  const SPECIAL_MATH = (() => {
+    // Lanczos approximation for Gamma(z)
+    const g = 7;
+    const p = [
+      0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+      771.32342877765313, -176.61502916214059, 12.507343278686905,
+      -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    function gamma(z) {
+      if (!Number.isFinite(z)) return NaN;
+      if (z < 0.5) {
+        if (Math.floor(z) === z) return NaN;
+        return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+      }
+      z -= 1;
+      let x = p[0];
+      for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+      const t = z + g + 0.5;
+      return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+    }
+    function lgamma(z) { return Math.log(Math.abs(gamma(z))); }
+    function fact(n) {
+      if (n < 0 && Math.floor(n) === n) return NaN;
+      if (n === 0 || n === 1) return 1;
+      if (Math.floor(n) === n && n <= 170) {
+        let r = 1; for (let i = 2; i <= n; i++) r *= i; return r;
+      }
+      return gamma(n + 1);
+    }
+    function erf(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const a1 = 0.254829592, a2 = -0.284496736, a3 = 1.421413741, a4 = -1.453152027, a5 = 1.061405429, p0 = 0.3275911;
+      const t = 1 / (1 + p0 * x);
+      const y = 1 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+    function erfc(x) { return 1 - erf(x); }
+    function sinc(x) { return Math.abs(x) < 1e-8 ? 1 - x * x / 6 : Math.sin(x) / x; }
+    function besselj(n, x) {
+      if (arguments.length === 1) { x = n; n = 0; }
+      n = Math.round(n);
+      if (n < 0) return (n % 2 ? -1 : 1) * besselj(-n, x);
+      let sum = 0;
+      for (let k = 0; k < 28; k++) {
+        const term = ((k % 2 ? -1 : 1) * Math.pow(x / 2, 2 * k + n)) / (fact(k) * fact(k + n));
+        sum += term;
+        if (Math.abs(term) < 1e-13 * Math.abs(sum)) break;
+      }
+      return sum;
+    }
+    function lambertw(x) {
+      if (!Number.isFinite(x) || x < -1 / Math.E) return NaN;
+      if (Math.abs(x) < 1e-9) return x;
+      let w = x < 1 ? x : Math.log(x) - Math.log(Math.max(1e-12, Math.log(Math.max(1.000001, x))));
+      for (let i = 0; i < 16; i++) {
+        if (!Number.isFinite(w) || w > 50) return NaN;
+        const ew = Math.exp(w);
+        const wew = w * ew;
+        const f = wew - x;
+        const denom = ew * (w + 1);
+        if (!Number.isFinite(denom) || Math.abs(denom) < 1e-14) break;
+        const dw = f / denom;
+        if (!Number.isFinite(dw)) break;
+        w -= dw;
+        if (Math.abs(dw) < 1e-11) break;
+      }
+      return Number.isFinite(w) ? w : NaN;
+    }
+    function zeta(s) {
+      if (!Number.isFinite(s) || Math.abs(s - 1) < 1e-9) return NaN;
+      if (s < 0) {
+        const g1 = gamma(1 - s);
+        const z1 = zeta(1 - s);
+        if (!Number.isFinite(g1) || !Number.isFinite(z1)) return NaN;
+        return Math.pow(2, s) * Math.pow(Math.PI, s - 1) * Math.sin(Math.PI * s / 2) * g1 * z1;
+      }
+      // Bounded 50-term alternating Dirichlet eta series (fast & non-blocking)
+      let sum = 0;
+      const denom = 1 - Math.pow(2, 1 - s);
+      if (!Number.isFinite(denom) || Math.abs(denom) < 1e-14) return NaN;
+      for (let n = 1; n <= 50; n++) {
+        const term = ((n % 2 ? 1 : -1) / Math.pow(n, s));
+        if (!Number.isFinite(term)) break;
+        sum += term;
+        if (Math.abs(term) < 1e-11) break;
+      }
+      return sum / denom;
+    }
+    function ei(x) {
+      if (!Number.isFinite(x)) return NaN;
+      if (x === 0) return -Infinity;
+      const clampedX = Math.max(-50, Math.min(50, x));
+      let sum = 0.5772156649015329 + Math.log(Math.abs(clampedX));
+      let term = 1;
+      for (let k = 1; k <= 40; k++) {
+        term *= clampedX / k;
+        const add = term / k;
+        if (!Number.isFinite(add)) break;
+        sum += add;
+        if (Math.abs(add) < 1e-11) break;
+      }
+      return sum;
+    }
+    function li(x) { return x <= 0 ? NaN : ei(Math.log(x)); }
+    function nCr(n, r) { return (r < 0 || r > n) ? 0 : fact(n) / (fact(r) * fact(n - r)); }
+    function nPr(n, r) { return (r < 0 || r > n) ? 0 : fact(n) / fact(n - r); }
+    function nthroot(x, n) { return x < 0 && n % 2 === 1 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n); }
+    function step(x) { return x >= 0 ? 1 : 0; }
+    function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+    return {
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      csc: x => 1 / Math.sin(x), sec: x => 1 / Math.cos(x), cot: x => Math.cos(x) / Math.sin(x),
+      asin: Math.asin, acos: Math.acos, atan: Math.atan, atan2: Math.atan2,
+      acsc: x => Math.asin(1 / x), asec: x => Math.acos(1 / x), acot: x => Math.PI / 2 - Math.atan(x),
+      sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh,
+      csch: x => 1 / Math.sinh(x), sech: x => 1 / Math.cosh(x), coth: x => Math.cosh(x) / Math.sinh(x),
+      asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh,
+      exp: Math.exp, ln: Math.log, log: Math.log10, log10: Math.log10, log2: Math.log2,
+      sqrt: Math.sqrt, cbrt: Math.cbrt, nthroot,
+      abs: Math.abs, sign: Math.sign, sgn: Math.sign,
+      floor: Math.floor, ceil: Math.ceil, round: Math.round,
+      min: Math.min, max: Math.max, mod: (a, b) => ((a % b) + b) % b,
+      clamp, step, heaviside: step,
+      gamma, lgamma, fact, factorial: fact,
+      erf, erfc, sinc,
+      besselj, j0: x => besselj(0, x), j1: x => besselj(1, x),
+      lambertw, w0: lambertw, zeta, ei, li, ncr: nCr, npr: nPr
+    };
+  })();
+
+  const CONST_MAP = {
+    pi: Math.PI,
+    tau: Math.PI * 2,
+    e: Math.E,
+    phi: (1 + Math.sqrt(5)) / 2,
+    inf: Infinity,
+    infinity: Infinity
+  };
+
+  // Recursive-descent tokenizer & compiler with implicit multiplication & factorials
+  function compileUniversalExpr(raw) {
+    if (!raw || !raw.trim()) return { fn: null, vars: [], err: 'Empty expression' };
+    let src = raw.trim();
+    // Strip optional "y =" or "f(x) =" prefix
+    src = src.replace(/^[a-zA-Z]\s*\(\s*x\s*\)\s*=\s*/, '').replace(/^y\s*=\s*/i, '');
+    if (!src) return { fn: null, vars: [], err: 'Enter formula after =' };
+
+    // Tokenize
+    const tokens = [];
+    let i = 0;
+    while (i < src.length) {
+      const ch = src[i];
+      if (/\s/.test(ch)) { i++; continue; }
+      if (/[0-9.]/.test(ch)) {
+        let num = '';
+        while (i < src.length && /[0-9.eE]/.test(src[i])) {
+          if ((src[i] === 'e' || src[i] === 'E') && i + 1 < src.length && /[+-0-9]/.test(src[i + 1])) {
+            num += src[i++];
+            if (src[i] === '+' || src[i] === '-') num += src[i++];
+          } else if (src[i] === 'e' || src[i] === 'E') {
+            break;
+          } else {
+            num += src[i++];
+          }
+        }
+        const v = parseFloat(num);
+        if (Number.isNaN(v)) return { fn: null, vars: [], err: `Invalid number "${num}"` };
+        tokens.push({ type: 'num', val: v });
+        continue;
+      }
+      if (/[a-zA-Z_πτφ]/.test(ch)) {
+        if (ch === 'π') { tokens.push({ type: 'id', val: 'pi' }); i++; continue; }
+        if (ch === 'τ') { tokens.push({ type: 'id', val: 'tau' }); i++; continue; }
+        if (ch === 'φ') { tokens.push({ type: 'id', val: 'phi' }); i++; continue; }
+        let id = '';
+        while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) id += src[i++];
+        tokens.push({ type: 'id', val: id.toLowerCase() });
+        continue;
+      }
+      if ('+-*/^%(),!|'.includes(ch)) {
+        if (ch === '*' && src[i + 1] === '*') { tokens.push({ type: 'op', val: '^' }); i += 2; continue; }
+        tokens.push({ type: 'op', val: ch });
+        i++;
+        continue;
+      }
+      return { fn: null, vars: [], err: `Unexpected symbol "${ch}"` };
+    }
+
+    // Insert implicit multiplication tokens (e.g. 2x, 2sin(x), (x+1)(x-1), x sin(x))
+    const expanded = [];
+    for (let k = 0; k < tokens.length; k++) {
+      const cur = tokens[k];
+      expanded.push(cur);
+      const nxt = tokens[k + 1];
+      if (!nxt) continue;
+      const curEndsValue = cur.type === 'num' || (cur.type === 'id' && !SPECIAL_MATH[cur.val]) || (cur.type === 'op' && (cur.val === ')' || cur.val === '!'));
+      const nxtStartsValue = nxt.type === 'num' || nxt.type === 'id' || (nxt.type === 'op' && nxt.val === '(');
+      if (curEndsValue && nxtStartsValue) {
+        expanded.push({ type: 'op', val: '*' });
+      }
+    }
+
+    // Recursive descent parser
+    let pos = 0;
+    const foundVars = new Set();
+    const peek = () => expanded[pos];
+    const consume = () => expanded[pos++];
+
+    function parseExpr() { return parseAddSub(); }
+    function parseAddSub() {
+      let left = parseMulDiv();
+      while (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const right = parseMulDiv();
+        left = op === '+' ? (x, p) => left(x, p) + right(x, p) : (x, p) => left(x, p) - right(x, p);
+      }
+      return left;
+    }
+    function parseMulDiv() {
+      let left = parseUnary();
+      while (peek() && peek().type === 'op' && (peek().val === '*' || peek().val === '/' || peek().val === '%')) {
+        const op = consume().val;
+        const right = parseUnary();
+        if (op === '*') left = (x, p) => left(x, p) * right(x, p);
+        else if (op === '/') left = (x, p) => left(x, p) / right(x, p);
+        else left = (x, p) => SPECIAL_MATH.mod(left(x, p), right(x, p));
+      }
+      return left;
+    }
+    function parseUnary() {
+      if (peek() && peek().type === 'op' && (peek().val === '+' || peek().val === '-')) {
+        const op = consume().val;
+        const operand = parseUnary();
+        return op === '-' ? (x, p) => -operand(x, p) : operand;
+      }
+      return parsePower();
+    }
+    function parsePower() {
+      let base = parsePostfix();
+      if (peek() && peek().type === 'op' && peek().val === '^') {
+        consume();
+        const exp = parseUnary();
+        return (x, p) => Math.pow(base(x, p), exp(x, p));
+      }
+      return base;
+    }
+    function parsePostfix() {
+      let node = parsePrimary();
+      while (peek() && peek().type === 'op' && peek().val === '!') {
+        consume();
+        const prev = node;
+        node = (x, p) => SPECIAL_MATH.fact(prev(x, p));
+      }
+      return node;
+    }
+    function parsePrimary() {
+      const t = peek();
+      if (!t) throw new Error('Incomplete expression');
+      if (t.type === 'num') {
+        consume();
+        const v = t.val;
+        return () => v;
+      }
+      if (t.type === 'op' && t.val === '(') {
+        consume();
+        const inner = parseExpr();
+        if (!peek() || peek().val !== ')') throw new Error('Missing closing ")"');
+        consume();
+        return inner;
+      }
+      if (t.type === 'op' && t.val === '|') {
+        consume();
+        const inner = parseExpr();
+        if (!peek() || peek().val !== '|') throw new Error('Missing closing "|"');
+        consume();
+        return (x, p) => Math.abs(inner(x, p));
+      }
+      if (t.type === 'id') {
+        consume();
+        const name = t.val;
+        if (name === 'x') return x => x;
+        if (name in CONST_MAP) {
+          const c = CONST_MAP[name];
+          return () => c;
+        }
+        if (name in SPECIAL_MATH) {
+          const fn = SPECIAL_MATH[name];
+          const args = [];
+          if (peek() && peek().type === 'op' && peek().val === '(') {
+            consume();
+            if (peek() && peek().val !== ')') {
+              args.push(parseExpr());
+              while (peek() && peek().val === ',') {
+                consume();
+                args.push(parseExpr());
+              }
+            }
+            if (!peek() || peek().val !== ')') throw new Error(`Missing ")" after ${name}(`);
+            consume();
+          } else {
+            // Allow shorthand e.g. "sin x"
+            args.push(parseUnary());
+          }
+          return (x, p) => fn(...args.map(a => a(x, p)));
+        }
+        // Single-letter parameter slider variable (a, b, c, k, m, etc.)
+        if (name.length === 1) {
+          foundVars.add(name);
+          return (x, p) => (p && typeof p[name] === 'number' ? p[name] : 1);
+        }
+        throw new Error(`Unknown function "${name}"`);
+      }
+      throw new Error(`Unexpected token "${t.val}"`);
+    }
+
+    try {
+      const compiled = parseExpr();
+      if (pos < expanded.length) throw new Error(`Unexpected "${expanded[pos].val}"`);
+      return { fn: compiled, vars: [...foundVars], err: '' };
+    } catch (e) {
+      return { fn: null, vars: [], err: e.message || 'Syntax error' };
+    }
+  }
+
+  // =========================================================================
+  // MODE 1: FREEHAND DRAW MODE (Home Screen with Unnumbered X & Y Axes)
+  // =========================================================================
+  const cvDraw = $('cv-draw'), ctxD = cvDraw.getContext('2d');
+  const U = 40;
+  let pts = [], drawing = false, drawClosed = false;
+  let progDraw = 1, animSweepT = null, refV = null, exactV = null, hvDraw = null, convDraw = null, curErrDraw = 0;
+  resizeCanvas(cvDraw, ctxD, 'draw');
+
+  function bounds(p) { let a = 1e9, b = -1e9; for (const q of p) { if (q.x < a) a = q.x; if (q.x > b) b = q.x; } return [a, b]; }
+  function slice(x) {
+    const ys = [], m = pts.length;
+    for (let i = 0; i < m; i++) {
+      const a = pts[i], b = pts[(i + 1) % m];
+      if ((a.x <= x && b.x > x) || (b.x <= x && a.x > x)) ys.push(a.y + (x - a.x) / (b.x - a.x) * (b.y - a.y));
+    }
+    ys.sort((p, q) => p - q);
+    const out = [];
+    for (let i = 0; i + 1 < ys.length; i += 2) out.push([ys[i], ys[i + 1]]);
+    return out;
+  }
+  function sampleX(x0, dx, m) { return m === 'left' ? x0 : m === 'right' ? x0 + dx : x0 + dx / 2; }
+  function totIv(iv) { let s = 0; for (const [u, v] of iv) s += v - u; return s; }
+  function pickIv(x0, dx, m) {
+    if (m !== 'low' && m !== 'up') return slice(sampleX(x0, dx, m));
+    let best = null, bt = 0;
+    for (let k = 0; k <= 6; k++) {
+      const iv = slice(x0 + dx * (k / 6) * .999 + dx * .0005), t = totIv(iv);
+      if (best === null || (m === 'low' ? t < bt : t > bt)) { best = iv; bt = t; }
+    }
+    return best;
+  }
+  function riemannDraw(N, m) {
+    const [a, b] = bounds(pts), dx = (b - a) / N;
+    let s = 0;
+    for (let i = 0; i < N; i++) for (const [u, v] of pickIv(a + i * dx, dx, m)) s += (v - u) * dx;
+    return s;
+  }
+  function fmtArea(v) { return (v / (U * U)).toFixed(3); }
+
+  function posDraw(e) { const r = cvDraw.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  cvDraw.addEventListener('pointerdown', e => {
+    cvDraw.setPointerCapture(e.pointerId);
+    if (animSweepT) cancelAnimationFrame(animSweepT);
+    pts = [posDraw(e)];
+    drawing = true; drawClosed = false; refV = null; exactV = null; convDraw = null;
+    $('hint').style.opacity = 0;
+    [...$('preset-seg').children].forEach(x => x.classList.toggle('on', x.dataset.p === 'free'));
+    resetStats();
+  });
+  cvDraw.addEventListener('pointermove', e => {
+    if (!drawing) { hvDraw = drawClosed ? posDraw(e) : null; return; }
+    const p = posDraw(e), l = pts[pts.length - 1];
+    if (Math.hypot(p.x - l.x, p.y - l.y) > 2.5) pts.push(p);
+  });
+  const endDraw = () => {
+    if (!drawing) return;
+    drawing = false;
+    if (pts.length < 3) { pts = []; $('hint').style.opacity = 1; return; }
+    drawClosed = true; convDraw = null;
+    updateDrawStats();
+    playDrawSweep();
+  };
+  cvDraw.addEventListener('pointerup', endDraw);
+  cvDraw.addEventListener('pointerleave', () => { hvDraw = null; });
+  cvDraw.addEventListener('pointercancel', endDraw);
+
+  $('btn-clear').onclick = () => {
+    if (animSweepT) cancelAnimationFrame(animSweepT);
+    pts = []; drawClosed = false; progDraw = 1; convDraw = null; exactV = null;
+    [...$('preset-seg').children].forEach(x => x.classList.toggle('on', x.dataset.p === 'free'));
+    resetStats();
+    $('hint').style.opacity = 1;
+  };
+  $('btn-sweep').onclick = () => { if (drawClosed) playDrawSweep(); };
+
+  $('preset-seg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const k = b.dataset.p;
+    [...$('preset-seg').children].forEach(x => x.classList.toggle('on', x === b));
+    if (k === 'free') { $('btn-clear').click(); return; }
+
+    if (animSweepT) cancelAnimationFrame(animSweepT);
+    const Wd = dims.draw.w, Hd = dims.draw.h;
+    const cx = Wd / 2, cy = Hd / 2, s = Math.min(Wd, Hd), p = [];
+    if (k === 'circle') for (let i = 0; i < 180; i++) { const t = i / 180 * 6.2832; p.push({ x: cx + Math.cos(t) * s * .3, y: cy + Math.sin(t) * s * .3 }); }
+    if (k === 'heart')  for (let i = 0; i < 200; i++) { const t = i / 200 * 6.2832; p.push({ x: cx + 16 * Math.sin(t) ** 3 * s / 40, y: cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s / 40 + s * .03 }); }
+    if (k === 'star')   for (let i = 0; i < 10; i++)  { const t = i / 10 * 6.2832 - 1.5708, r = (i % 2 ? .14 : .33) * s; p.push({ x: cx + Math.cos(t) * r, y: cy + Math.sin(t) * r }); }
+    if (k === 'hump')   for (let i = 0; i <= 120; i++){ const t = i / 120; p.push({ x: cx - s * .4 + t * s * .8, y: cy + s * .2 - Math.sin(t * Math.PI) * s * .4 }); }
+    pts = p; drawClosed = true; refV = null; convDraw = null;
+    let A = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; A += p[i].x * q.y - q.x * p[i].y; }
+    exactV = k === 'circle' ? Math.PI * (s * .3) ** 2 : Math.abs(A) / 2;
+    $('hint').style.opacity = 0;
+    updateDrawStats();
+    playDrawSweep();
+  };
+
+  function updateDrawStats() {
+    if (!drawClosed || activeMode !== 'draw') return;
+    const nDraw = modeState.draw.n, methodDraw = modeState.draw.method;
+    const [a, b] = bounds(pts), dx = (b - a) / nDraw;
+    const r = riemannDraw(nDraw, methodDraw);
+    const f = exactV ?? (refV === null ? (refV = riemannDraw(3000, 'mid')) : refV);
+    curErrDraw = f ? Math.abs(r - f) / f * 100 : 0;
+
+    $('hud-formula').style.display = 'block';
+    $('hud-formula').textContent = `Σ f(xᵢ)·Δx = ${fmtArea(r)} u²   ·   n = ${nDraw}   ·   Δx = ${(dx / U).toFixed(3)}`;
+    $('rArea').textContent = fmtArea(r) + ' u²';
+    $('ref').textContent   = fmtArea(f) + ' u²';
+    $('err').textContent   = curErrDraw.toFixed(2) + '%';
+  }
+
+  function playDrawSweep() {
+    if (animSweepT) cancelAnimationFrame(animSweepT);
+    const t0 = performance.now(), D = Math.min(2200, 800 + modeState.draw.n * 10);
+    const step = t => {
+      progDraw = Math.min(1, (t - t0) / D);
+      progDraw = 1 - Math.pow(1 - progDraw, 3);
+      if (progDraw < 1) animSweepT = requestAnimationFrame(step);
+      else { progDraw = 1; animSweepT = null; }
+    };
+    progDraw = 0;
+    animSweepT = requestAnimationFrame(step);
+  }
+
+  function drawGridAndAxes(Wd, Hd) {
+    const cx = Math.round(Wd / 2) + 0.5;
+    const cy = Math.round(Hd / 2) + 0.5;
+    if ($('chk-grid').checked) {
+      ctxD.lineWidth = 1;
+      for (let x = cx; x < Wd; x += U) {
+        ctxD.strokeStyle = Math.round((x - cx) / U) % 5 === 0 ? 'rgba(120,150,255,.12)' : 'rgba(120,150,255,.045)';
+        ctxD.beginPath(); ctxD.moveTo(x, 0); ctxD.lineTo(x, Hd); ctxD.stroke();
+      }
+      for (let x = cx - U; x > 0; x -= U) {
+        ctxD.strokeStyle = Math.round((x - cx) / U) % 5 === 0 ? 'rgba(120,150,255,.12)' : 'rgba(120,150,255,.045)';
+        ctxD.beginPath(); ctxD.moveTo(x, 0); ctxD.lineTo(x, Hd); ctxD.stroke();
+      }
+      for (let y = cy; y < Hd; y += U) {
+        ctxD.strokeStyle = Math.round((y - cy) / U) % 5 === 0 ? 'rgba(120,150,255,.12)' : 'rgba(120,150,255,.045)';
+        ctxD.beginPath(); ctxD.moveTo(0, y); ctxD.lineTo(Wd, y); ctxD.stroke();
+      }
+      for (let y = cy - U; y > 0; y -= U) {
+        ctxD.strokeStyle = Math.round((y - cy) / U) % 5 === 0 ? 'rgba(120,150,255,.12)' : 'rgba(120,150,255,.045)';
+        ctxD.beginPath(); ctxD.moveTo(0, y); ctxD.lineTo(Wd, y); ctxD.stroke();
+      }
+    }
+
+    // Unnumbered X and Y axes
+    if ($('chk-axes') && $('chk-axes').checked) {
+      ctxD.save();
+      ctxD.strokeStyle = 'rgba(205, 224, 255, 0.36)';
+      ctxD.fillStyle = 'rgba(205, 224, 255, 0.58)';
+      ctxD.lineWidth = 1.6;
+      ctxD.beginPath(); ctxD.moveTo(14, cy); ctxD.lineTo(Wd - 14, cy); ctxD.stroke();
+      ctxD.beginPath(); ctxD.moveTo(cx, 14); ctxD.lineTo(cx, Hd - 14); ctxD.stroke();
+
+      const arr = 6;
+      ctxD.beginPath(); ctxD.moveTo(Wd - 12, cy); ctxD.lineTo(Wd - 12 - arr, cy - arr * 0.65); ctxD.lineTo(Wd - 12 - arr, cy + arr * 0.65); ctxD.closePath(); ctxD.fill();
+      ctxD.beginPath(); ctxD.moveTo(12, cy); ctxD.lineTo(12 + arr, cy - arr * 0.65); ctxD.lineTo(12 + arr, cy + arr * 0.65); ctxD.closePath(); ctxD.fill();
+      ctxD.beginPath(); ctxD.moveTo(cx, 12); ctxD.lineTo(cx - arr * 0.65, 12 + arr); ctxD.lineTo(cx + arr * 0.65, 12 + arr); ctxD.closePath(); ctxD.fill();
+      ctxD.beginPath(); ctxD.moveTo(cx, Hd - 12); ctxD.lineTo(cx - arr * 0.65, Hd - 12 - arr); ctxD.lineTo(cx + arr * 0.65, Hd - 12 - arr); ctxD.closePath(); ctxD.fill();
+
+      ctxD.beginPath(); ctxD.arc(cx, cy, 3, 0, Math.PI * 2); ctxD.fill();
+      ctxD.font = '700 12px Inter, system-ui, sans-serif';
+      ctxD.fillText('X', Wd - 26, cy - 9);
+      ctxD.fillText('Y', cx + 9, 25);
+      ctxD.restore();
+    }
+  }
+
+  function renderDrawFrame(pulse) {
+    const Wd = dims.draw.w, Hd = dims.draw.h;
+    ctxD.clearRect(0, 0, Wd, Hd);
+    drawGridAndAxes(Wd, Hd);
+
+    if (pts.length > 1) {
+      const nDraw = modeState.draw.n, methodDraw = modeState.draw.method;
+      if (drawClosed) {
+        const [a, b] = bounds(pts), dx = (b - a) / nDraw, shown = Math.floor(nDraw * progDraw + 1e-9);
+        for (let i = 0; i < shown; i++) {
+          const x0 = a + i * dx, iv = pickIv(x0, dx, methodDraw), h = 190 + (i / nDraw) * 130;
+          for (const [u, v] of iv) {
+            ctxD.fillStyle = `hsla(${h},95%,60%,.55)`;
+            ctxD.fillRect(x0, u, dx + .8, v - u);
+            ctxD.strokeStyle = `hsla(${h},100%,78%,.95)`;
+            ctxD.lineWidth = 1.2;
+            if (dx > 4) ctxD.strokeRect(x0 + .5, u + .5, dx - 1, v - u - 1);
+            else { ctxD.beginPath(); ctxD.moveTo(x0, u); ctxD.lineTo(x0 + dx + .8, u); ctxD.moveTo(x0, v); ctxD.lineTo(x0 + dx + .8, v); ctxD.stroke(); }
+          }
+        }
+        if (hvDraw && progDraw >= 1) {
+          const i = Math.floor((hvDraw.x - a) / dx);
+          if (i >= 0 && i < nDraw) {
+            const x0 = a + i * dx;
+            for (const [u, v] of pickIv(x0, dx, methodDraw)) {
+              if (hvDraw.y >= u && hvDraw.y <= v) {
+                ctxD.fillStyle = 'rgba(255,255,255,.28)';
+                ctxD.fillRect(x0, u, dx + .8, v - u);
+                ctxD.strokeStyle = '#fff'; ctxD.lineWidth = 1.5;
+                ctxD.strokeRect(x0, u, dx, v - u);
+                const t = [`width ${(dx / U).toFixed(3)}`, `height ${((v - u) / U).toFixed(3)}`, `area ${(dx * (v - u) / U / U).toFixed(4)} u²`];
+                ctxD.font = '12px system-ui,sans-serif';
+                const tx = Math.min(hvDraw.x + 14, Wd - 130), ty = Math.max(hvDraw.y - 64, 10);
+                ctxD.fillStyle = 'rgba(10,15,32,.92)';
+                ctxD.beginPath(); ctxD.roundRect(tx, ty, 120, 56, 8); ctxD.fill();
+                ctxD.fillStyle = '#e8ecf8';
+                t.forEach((s2, q) => ctxD.fillText(s2, tx + 10, ty + 18 + q * 16));
+              }
+            }
+          }
+        }
+        const f = pts[0], l = pts[pts.length - 1];
+        ctxD.save();
+        ctxD.setLineDash([8, 7]); ctxD.lineDashOffset = -pulse * 18;
+        ctxD.strokeStyle = '#ffb84d'; ctxD.lineWidth = 2.5;
+        ctxD.shadowColor = '#ffb84d'; ctxD.shadowBlur = 14;
+        ctxD.beginPath(); ctxD.moveTo(l.x, l.y); ctxD.lineTo(f.x, f.y); ctxD.stroke();
+        ctxD.restore();
+      }
+
+      const g = ctxD.createLinearGradient(bounds(pts)[0], 0, bounds(pts)[1] + 1, 0);
+      g.addColorStop(0, '#4de1ff'); g.addColorStop(1, '#a77bff');
+      ctxD.save();
+      ctxD.lineJoin = 'round'; ctxD.lineCap = 'round';
+      ctxD.strokeStyle = g; ctxD.lineWidth = 3.5;
+      ctxD.shadowColor = '#4de1ff'; ctxD.shadowBlur = 18;
+      ctxD.beginPath(); ctxD.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) { const p = pts[i], q = pts[i - 1]; ctxD.quadraticCurveTo(q.x, q.y, (q.x + p.x) / 2, (q.y + p.y) / 2); }
+      ctxD.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      ctxD.stroke();
+      ctxD.restore();
+
+      const s = pts[0];
+      ctxD.fillStyle = '#5dffb0';
+      ctxD.beginPath(); ctxD.arc(s.x, s.y, 5, 0, Math.PI * 2); ctxD.fill();
+
+      // Convergence Error Mini-Graph
+      if (drawClosed && progDraw >= 1) {
+        if (!convDraw) {
+          const f = exactV ?? (refV === null ? (refV = riemannDraw(3000, 'mid')) : refV);
+          convDraw = [1, 2, 3, 5, 8, 12, 20, 35, 60, 100, 160, 220, 300].map(N => ({ N, e: f ? Math.abs(riemannDraw(N, methodDraw) - f) / f * 100 : 0 }));
+        }
+        const bw = 215, bh = 102, bx = Wd - bw - 14, by = Hd - bh - 14;
+        ctxD.fillStyle = 'rgba(10,15,32,.84)'; ctxD.strokeStyle = 'rgba(255,255,255,.12)'; ctxD.lineWidth = 1;
+        ctxD.beginPath(); ctxD.roundRect(bx, by, bw, bh, 12); ctxD.fill(); ctxD.stroke();
+        ctxD.fillStyle = '#8b95b5'; ctxD.font = '700 9.5px Inter, sans-serif'; ctxD.fillText('ERROR % vs RECTANGLES', bx + 12, by + 16);
+        const mx = Math.max(...convDraw.map(c => c.e), .01);
+        const px = N => bx + 14 + Math.log(Math.max(1, N)) / Math.log(300) * (bw - 28);
+        const py = e => by + bh - 12 - Math.min(1, e / mx) * (bh - 38);
+        ctxD.strokeStyle = '#4de1ff'; ctxD.lineWidth = 2; ctxD.beginPath();
+        convDraw.forEach((c, i) => i ? ctxD.lineTo(px(c.N), py(c.e)) : ctxD.moveTo(px(c.N), py(c.e)));
+        ctxD.stroke();
+        ctxD.fillStyle = '#ffb84d'; ctxD.beginPath(); ctxD.arc(px(nDraw), py(curErrDraw), 4.5, 0, Math.PI * 2); ctxD.fill();
+      }
+    }
+  }
+
+  // =========================================================================
+  // MODE 2: TRIGONOMETRY LAB (Directly Interactive Unit Circle + Wave Projection)
+  // =========================================================================
+  const cvTrig = $('cv-trig'), ctxT = cvTrig.getContext('2d');
+  let trigFn = 'sin', trigAmp = 1.0, trigFreq = 1.0, trigPhase = 0.0;
+  let trigAIdx = 0, trigBIdx = 4;
+  let trigTheta = 0.8, trigAutoSpin = true;
+  let ucGeom = { ucx: 150, ucy: 220, R: 85, active: false };
+  let draggingUC = false;
+  resizeCanvas(cvTrig, ctxT, 'trig');
+
+  const piStepLabel = idx => {
+    if (idx === 0) return '0';
+    const sign = idx < 0 ? '−' : '';
+    const k = Math.abs(idx);
+    if (k === 4) return sign + 'π';
+    if (k === 8) return sign + '2π';
+    if (k % 2 === 0) return `${sign}${k / 2}π/2`;
+    return `${sign}${k === 1 ? '' : k}π/4`;
+  };
+  const idxToRad = idx => idx * (Math.PI / 4);
+
+  function evalTrigRaw(fn, x) {
+    if (!Number.isFinite(x)) return NaN;
+    const u = trigFreq * x + trigPhase;
+    if (fn === 'sin') return trigAmp * Math.sin(u);
+    if (fn === 'cos') return trigAmp * Math.cos(u);
+    if (fn === 'tan') {
+      const c = Math.cos(u);
+      return Math.abs(c) < 1e-6 ? NaN : trigAmp * (Math.sin(u) / c);
+    }
+    if (fn === 'csc') {
+      const s = Math.sin(u);
+      return Math.abs(s) < 1e-6 ? NaN : trigAmp / s;
+    }
+    if (fn === 'sec') {
+      const c = Math.cos(u);
+      return Math.abs(c) < 1e-6 ? NaN : trigAmp / c;
+    }
+    if (fn === 'cot') {
+      const s = Math.sin(u);
+      return Math.abs(s) < 1e-6 ? NaN : trigAmp * (Math.cos(u) / s);
+    }
+    return 0;
+  }
+  const ASYMP_CLAMP = 6.0;
+  function evalTrigSafe(fn, x) {
+    const v = evalTrigRaw(fn, x);
+    return (!Number.isFinite(v) || Math.abs(v) > ASYMP_CLAMP) ? null : v;
+  }
+
+  function trigRectHeight(x0, dx, m) {
+    if (!Number.isFinite(x0) || !Number.isFinite(dx) || dx === 0) return 0;
+    if (m === 'left')  return evalTrigSafe(trigFn, x0);
+    if (m === 'right') return evalTrigSafe(trigFn, x0 + dx);
+    if (m === 'mid')   return evalTrigSafe(trigFn, x0 + dx / 2);
+    let best = null;
+    for (let k = 0; k <= 8; k++) {
+      const v = evalTrigSafe(trigFn, x0 + dx * (k / 8));
+      if (v === null) return null;
+      if (best === null || (m === 'low' ? v < best : v > best)) best = v;
+    }
+    return best;
+  }
+
+  const trigAntiText = {
+    sin: '∫ A·sin(Bx+C) dx = −(A/B)·cos(Bx+C)',
+    cos: '∫ A·cos(Bx+C) dx = (A/B)·sin(Bx+C)',
+    tan: '∫ A·tan(Bx+C) dx = −(A/B)·ln|cos(Bx+C)|',
+    csc: '∫ A·csc(Bx+C) dx = −(A/B)·ln|csc+cot|',
+    sec: '∫ A·sec(Bx+C) dx = (A/B)·ln|sec+tan|',
+    cot: '∫ A·cot(Bx+C) dx = (A/B)·ln|sin(Bx+C)|'
+  };
+
+  function updateTrigStats() {
+    if (activeMode !== 'trig') return;
+    const a = idxToRad(trigAIdx), b = idxToRad(trigBIdx);
+    const N = modeState.trig.n, m = modeState.trig.method;
+    const dx = (b - a) / N;
+    let net = 0, geom = 0;
+    for (let i = 0; i < N; i++) {
+      const h = trigRectHeight(a + i * dx, dx, m);
+      if (h !== null) { net += h * dx; geom += Math.abs(h) * dx; }
+    }
+    const steps = 1600, fdx = (b - a) / steps;
+    let exactNet = 0;
+    for (let i = 0; i < steps; i++) {
+      const v = evalTrigSafe(trigFn, a + (i + 0.5) * fdx);
+      if (v !== null) exactNet += v * fdx;
+    }
+
+    $('hud-formula').style.display = 'block';
+    $('hud-formula').textContent = `∫ [${piStepLabel(trigAIdx)} → ${piStepLabel(trigBIdx)}] ${trigAmp.toFixed(1)}·${trigFn}(${trigFreq.toFixed(1)}x${trigPhase ? (trigPhase > 0 ? '+' + trigPhase.toFixed(1) : trigPhase.toFixed(1)) : ''}) dx  ≈  ${net.toFixed(4)}`;
+    $('trig-anti-pill').textContent = trigAntiText[trigFn];
+
+    $('rArea').textContent = net.toFixed(4);
+    $('ref').textContent   = exactNet.toFixed(4);
+    $('err').textContent   = geom.toFixed(4);
+  }
+
+  // Interactive Pointer Dragging Directly on the Unit Circle!
+  function updateThetaFromPointer(clientX, clientY) {
+    const r = cvTrig.getBoundingClientRect();
+    const mx = clientX - r.left, my = clientY - r.top;
+    let ang = Math.atan2(ucGeom.ucy - my, mx - ucGeom.ucx);
+    if (ang < 0) ang += Math.PI * 2;
+    trigTheta = ang;
+    $('trig-theta').value = trigTheta.toFixed(2);
+    $('trig-theta-v').textContent = Math.round(trigTheta * 180 / Math.PI) + '°';
+  }
+
+  cvTrig.addEventListener('pointerdown', e => {
+    if (!ucGeom.active) return;
+    const r = cvTrig.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const dist = Math.hypot(mx - ucGeom.ucx, my - ucGeom.ucy);
+    if (dist <= ucGeom.R * 1.45) {
+      cvTrig.setPointerCapture(e.pointerId);
+      draggingUC = true;
+      trigAutoSpin = false;
+      $('trig-spin').classList.remove('on');
+      updateThetaFromPointer(e.clientX, e.clientY);
+    }
+  });
+  cvTrig.addEventListener('pointermove', e => {
+    if (draggingUC) {
+      updateThetaFromPointer(e.clientX, e.clientY);
+      return;
+    }
+    if (!ucGeom.active) return;
+    const r = cvTrig.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const dist = Math.hypot(mx - ucGeom.ucx, my - ucGeom.ucy);
+    cvTrig.style.cursor = dist <= ucGeom.R * 1.45 ? 'grab' : 'default';
+  });
+  const stopUCDrag = () => { if (draggingUC) { draggingUC = false; cvTrig.style.cursor = 'grab'; } };
+  cvTrig.addEventListener('pointerup', stopUCDrag);
+  cvTrig.addEventListener('pointercancel', stopUCDrag);
+
+  $('trig-fn-seg').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    trigFn = b.dataset.fn;
+    [...$('trig-fn-seg').children].forEach(x => x.classList.toggle('on', x === b));
+    updateTrigStats();
+  };
+  $('trig-amp').oninput = e => { trigAmp = parseFloat(e.target.value); $('trig-amp-v').textContent = trigAmp.toFixed(1); updateTrigStats(); };
+  $('trig-freq').oninput = e => { trigFreq = parseFloat(e.target.value); $('trig-freq-v').textContent = trigFreq.toFixed(1); updateTrigStats(); };
+  $('trig-phase').oninput = e => { trigPhase = parseFloat(e.target.value); $('trig-phase-v').textContent = trigPhase.toFixed(1); updateTrigStats(); };
+  $('trig-a').oninput = e => {
+    trigAIdx = parseInt(e.target.value, 10);
+    if (trigAIdx >= trigBIdx) { trigBIdx = Math.min(8, trigAIdx + 1); $('trig-b').value = trigBIdx; $('trig-b-v').textContent = piStepLabel(trigBIdx); }
+    $('trig-a-v').textContent = piStepLabel(trigAIdx);
+    updateTrigStats();
+  };
+  $('trig-b').oninput = e => {
+    trigBIdx = parseInt(e.target.value, 10);
+    if (trigBIdx <= trigAIdx) { trigAIdx = Math.max(-8, trigBIdx - 1); $('trig-a').value = trigAIdx; $('trig-a-v').textContent = piStepLabel(trigAIdx); }
+    $('trig-b-v').textContent = piStepLabel(trigBIdx);
+    updateTrigStats();
+  };
+  $('trig-theta').oninput = e => {
+    trigAutoSpin = false;
+    $('trig-spin').classList.remove('on');
+    trigTheta = parseFloat(e.target.value);
+    $('trig-theta-v').textContent = Math.round(trigTheta * 180 / Math.PI) + '°';
+  };
+  $('trig-spin').onclick = () => {
+    trigAutoSpin = !trigAutoSpin;
+    $('trig-spin').classList.toggle('on', trigAutoSpin);
+  };
+  $('btn-trig-guide').onclick = () => $('trig-guide').classList.toggle('open');
+  $('close-guide').onclick = () => $('trig-guide').classList.remove('open');
+
+  function renderTrigFrame(dt) {
+    const Wt = dims.trig.w, Ht = dims.trig.h;
+    ctxT.clearRect(0, 0, Wt, Ht);
+
+    if (trigAutoSpin && !draggingUC) {
+      trigTheta = (trigTheta + dt * 0.85) % (Math.PI * 2);
+      $('trig-theta').value = trigTheta.toFixed(2);
+      $('trig-theta-v').textContent = Math.round(trigTheta * 180 / Math.PI) + '°';
+    }
+
+    const split = Wt > 640;
+    const ucWidth = split ? Math.min(315, Wt * 0.34) : 0;
+    const waveX0 = ucWidth + 24;
+    const waveW = Wt - waveX0 - 28;
+    const cy = Ht * 0.54;
+
+    const xMin = -Math.PI * 2, xMax = Math.PI * 2;
+    const isRecip = (trigFn === 'tan' || trigFn === 'csc' || trigFn === 'sec' || trigFn === 'cot');
+    const yMax = isRecip ? 4.2 : Math.max(2.6, trigAmp * 1.35);
+    const toSx = x => waveX0 + ((x - xMin) / (xMax - xMin)) * waveW;
+    const toSy = y => cy - (y / yMax) * (Ht * 0.36);
+
+    let ucHandlePos = null;
+
+    // 1. Directly Interactive Unit Circle
+    if (split) {
+      const ucx = ucWidth * 0.52, ucy = cy;
+      const R = Math.min(ucWidth * 0.33, Ht * 0.27, 102);
+      ucGeom = { ucx, ucy, R, active: true };
+
+      ctxT.fillStyle = 'rgba(11,17,36,.6)';
+      ctxT.strokeStyle = draggingUC ? 'rgba(77,225,255,.55)' : 'rgba(255,255,255,.1)';
+      ctxT.lineWidth = 1.2;
+      ctxT.beginPath(); ctxT.roundRect(14, 54, ucWidth - 10, Ht - 68, 16); ctxT.fill(); ctxT.stroke();
+
+      ctxT.fillStyle = '#8c98bd';
+      ctxT.font = '700 10px Inter, sans-serif';
+      ctxT.fillText('DRAG UNIT CIRCLE · θ', 26, 75);
+
+      ctxT.strokeStyle = 'rgba(255,255,255,.16)';
+      ctxT.beginPath();
+      ctxT.moveTo(ucx - R * 1.25, ucy); ctxT.lineTo(ucx + R * 1.25, ucy);
+      ctxT.moveTo(ucx, ucy - R * 1.25); ctxT.lineTo(ucx, ucy + R * 1.25);
+      ctxT.stroke();
+
+      // Angle sector fill
+      ctxT.fillStyle = 'rgba(77,225,255,.14)';
+      ctxT.beginPath();
+      ctxT.moveTo(ucx, ucy);
+      ctxT.arc(ucx, ucy, R * 0.36, 0, -trigTheta, true);
+      ctxT.closePath();
+      ctxT.fill();
+
+      ctxT.strokeStyle = 'rgba(77,225,255,.5)';
+      ctxT.lineWidth = 2;
+      ctxT.beginPath(); ctxT.arc(ucx, ucy, R, 0, Math.PI * 2); ctxT.stroke();
+
+      const px = ucx + Math.cos(trigTheta) * R;
+      const py = ucy - Math.sin(trigTheta) * R;
+      ucHandlePos = { x: px, y: py };
+
+      // Cos segment (horizontal)
+      ctxT.strokeStyle = '#ffb84d'; ctxT.lineWidth = 2.6;
+      ctxT.beginPath(); ctxT.moveTo(ucx, ucy); ctxT.lineTo(px, ucy); ctxT.stroke();
+
+      // Sin segment (vertical)
+      ctxT.strokeStyle = '#5dffb0'; ctxT.lineWidth = 2.6;
+      ctxT.beginPath(); ctxT.moveTo(px, ucy); ctxT.lineTo(px, py); ctxT.stroke();
+
+      // Radius vector
+      ctxT.strokeStyle = '#4de1ff'; ctxT.lineWidth = 2.6;
+      ctxT.beginPath(); ctxT.moveTo(ucx, ucy); ctxT.lineTo(px, py); ctxT.stroke();
+
+      // Glowing draggable handle
+      ctxT.save();
+      ctxT.fillStyle = 'rgba(77,225,255,.28)';
+      ctxT.beginPath(); ctxT.arc(px, py, draggingUC ? 14 : 11, 0, Math.PI * 2); ctxT.fill();
+      ctxT.fillStyle = '#fff';
+      ctxT.shadowColor = '#4de1ff'; ctxT.shadowBlur = 12;
+      ctxT.beginPath(); ctxT.arc(px, py, 6, 0, Math.PI * 2); ctxT.fill();
+      ctxT.restore();
+
+      const iy = ucy + R * 1.28 + 16;
+      ctxT.font = '600 11.5px "JetBrains Mono", monospace';
+      ctxT.fillStyle = '#5dffb0'; ctxT.fillText(`sin(θ) = ${Math.sin(trigTheta).toFixed(3)}`, 26, iy);
+      ctxT.fillStyle = '#ffb84d'; ctxT.fillText(`cos(θ) = ${Math.cos(trigTheta).toFixed(3)}`, 26, iy + 17);
+      const tanV = Math.tan(trigTheta);
+      ctxT.fillStyle = '#a77bff'; ctxT.fillText(`tan(θ) = ${Math.abs(tanV) > 99 ? '∞' : tanV.toFixed(3)}`, 26, iy + 34);
+    } else {
+      ucGeom.active = false;
+    }
+
+    // 2. Wave & Riemann Rectangles (-2π to 2π)
+    ctxT.font = '600 11px Inter, sans-serif';
+    const showTrigAxes = !$('chk-trig-axes') || $('chk-trig-axes').checked;
+    [-2*Math.PI, -Math.PI, 0, Math.PI, 2*Math.PI].forEach((v, idx) => {
+      const lbls = ['−2π', '−π', '0', 'π', '2π'];
+      const sx = toSx(v);
+      if (v !== 0) {
+        ctxT.strokeStyle = 'rgba(120,150,255,.11)';
+        ctxT.lineWidth = 1;
+        ctxT.beginPath(); ctxT.moveTo(sx, 56); ctxT.lineTo(sx, Ht - 22); ctxT.stroke();
+      } else if (showTrigAxes) {
+        ctxT.strokeStyle = 'rgba(205,224,255,.38)';
+        ctxT.lineWidth = 1.6;
+        ctxT.beginPath(); ctxT.moveTo(sx, 56); ctxT.lineTo(sx, Ht - 22); ctxT.stroke();
+      }
+      if (showTrigAxes) {
+        ctxT.fillStyle = '#8c98bd';
+        ctxT.fillText(lbls[idx], sx - 10, cy + 16);
+      }
+    });
+
+    if (showTrigAxes) {
+      ctxT.strokeStyle = 'rgba(205,224,255,.38)';
+      ctxT.lineWidth = 1.6;
+      ctxT.beginPath(); ctxT.moveTo(waveX0, cy); ctxT.lineTo(waveX0 + waveW, cy); ctxT.stroke();
+    }
+
+    const a = idxToRad(trigAIdx), b = idxToRad(trigBIdx);
+    const N = Math.max(1, Math.min(300, modeState.trig.n)), m = modeState.trig.method;
+    const dx = (b - a) / N;
+
+    for (let i = 0; i < N; i++) {
+      const x0 = a + i * dx;
+      const h = trigRectHeight(x0, dx, m);
+      if (h === null || !Number.isFinite(h)) continue;
+      const clampedH = Math.max(-yMax, Math.min(yMax, h));
+      const rx1 = toSx(x0), rx2 = toSx(x0 + dx), rw = rx2 - rx1;
+      const ry0 = toSy(0), ry1 = toSy(clampedH);
+      const top = Math.min(ry0, ry1), height = Math.abs(ry1 - ry0);
+
+      ctxT.fillStyle = clampedH >= 0 ? 'rgba(77, 225, 255, 0.34)' : 'rgba(255, 107, 139, 0.34)';
+      ctxT.strokeStyle = clampedH >= 0 ? 'rgba(93, 255, 176, 0.85)' : 'rgba(255, 184, 77, 0.85)';
+      ctxT.lineWidth = 1.1;
+      ctxT.fillRect(rx1, top, rw, height);
+      if (Math.abs(rw) > 3) ctxT.strokeRect(rx1 + 0.5, top + 0.5, rw - 1, height - 1);
+    }
+
+    // Continuous Wave (break cleanly across asymptotes so no long lines block/spike)
+    ctxT.save();
+    ctxT.strokeStyle = '#a77bff'; ctxT.lineWidth = 3;
+    ctxT.shadowColor = '#4de1ff'; ctxT.shadowBlur = 12;
+    ctxT.beginPath();
+    let penDown = false, prevY = null;
+    const waveSamples = Math.min(480, Math.max(200, Math.round(waveW * 0.7)));
+    for (let i = 0; i <= waveSamples; i++) {
+      const x = xMin + (i / waveSamples) * (xMax - xMin);
+      const y = evalTrigRaw(trigFn, x);
+      if (!Number.isFinite(y) || Math.abs(y) > yMax * 1.15 || (prevY !== null && Math.abs(y - prevY) > yMax * 1.2)) {
+        penDown = false;
+        prevY = Number.isFinite(y) ? y : null;
+        continue;
+      }
+      const sx = toSx(x), sy = toSy(y);
+      if (!penDown) { ctxT.moveTo(sx, sy); penDown = true; } else ctxT.lineTo(sx, sy);
+      prevY = y;
+    }
+    ctxT.stroke();
+    ctxT.restore();
+
+    // Dashed Projection Link from Unit Circle Handle to Wave Point
+    const wy = evalTrigRaw(trigFn, trigTheta);
+    if (Number.isFinite(wy) && Math.abs(wy) <= yMax) {
+      const wsx = toSx(trigTheta), wsy = toSy(wy);
+      if (ucHandlePos && (trigFn === 'sin' || trigFn === 'cos')) {
+        ctxT.save();
+        ctxT.setLineDash([5, 5]);
+        ctxT.strokeStyle = 'rgba(93,255,176,.55)';
+        ctxT.lineWidth = 1.4;
+        ctxT.beginPath();
+        ctxT.moveTo(ucHandlePos.x, ucHandlePos.y);
+        ctxT.lineTo(wsx, wsy);
+        ctxT.stroke();
+        ctxT.restore();
+      }
+      ctxT.fillStyle = '#fff';
+      ctxT.beginPath(); ctxT.arc(wsx, wsy, 5.5, 0, Math.PI * 2); ctxT.fill();
+    }
+  }
+
+  // =========================================================================
+  // MODE 3: DESMOS-GRADE MULTI-FUNCTION GRAPHING & INTEGRAL CALCULATOR
+  // =========================================================================
+  const cvEq = $('cv-eq'), ctxE = cvEq.getContext('2d');
+  const FN_COLORS = ['#4de1ff', '#ff6b8b', '#5dffb0', '#ffb84d', '#a77bff', '#38bdf8', '#f472b6'];
+
+  let eqFunctions = [
+    { id: 1, expr: 'a*sin(b*x) + 1.5', color: FN_COLORS[0], visible: true, compiled: null, vars: [], err: '' },
+    { id: 2, expr: '0.25*x^2 - 1', color: FN_COLORS[1], visible: true, compiled: null, vars: [], err: '' }
+  ];
+  let nextFnId = 3;
+  let activeIntegrateFnId = 1;
+  let eqParams = { a: 1.5, b: 1.5 };
+  let paramAnimTimers = {};
+
+  // Desmos Viewport State (Center & Pixels-Per-Unit)
+  let eqView = { cx: 1.5, cy: 1.0, scale: 52 };
+  let eqA = 0, eqB = 6.28;
+
+  // Interactive Pointer State for Pan, Zoom, Draggable Limits, and Curve Snapping
+  let eqPointer = { x: 0, y: 0, inside: false, mode: null, startX: 0, startY: 0, startCx: 0, startCy: 0, pinchDist: 0 };
+
+  resizeCanvas(cvEq, ctxE, 'eq');
+
+  function recompileAllFunctions() {
+    const neededVars = new Set();
+    eqFunctions.forEach(item => {
+      const res = compileUniversalExpr(item.expr);
+      item.compiled = res.fn;
+      item.vars = res.vars;
+      item.err = res.err;
+      res.vars.forEach(v => {
+        neededVars.add(v);
+        if (typeof eqParams[v] !== 'number') eqParams[v] = 1.0;
+      });
+    });
+    // Clean unused params
+    Object.keys(eqParams).forEach(k => {
+      if (!neededVars.has(k)) {
+        if (paramAnimTimers[k]) { cancelAnimationFrame(paramAnimTimers[k]); delete paramAnimTimers[k]; }
+        delete eqParams[k];
+      }
+    });
+    renderSidebarList();
+    updateEqStats();
+  }
+
+  function evalFnItem(item, x) {
+    if (!item || !item.compiled || !Number.isFinite(x)) return null;
+    try {
+      const v = item.compiled(x, eqParams);
+      if (!Number.isFinite(v)) return null;
+      return Math.max(-1e6, Math.min(1e6, v));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderSidebarList() {
+    const list = $('expr-list');
+    list.innerHTML = '';
+
+    eqFunctions.forEach((item, idx) => {
+      const isInt = item.id === activeIntegrateFnId;
+      const card = document.createElement('div');
+      card.className = 'expr-card' + (isInt ? ' selected' : '');
+
+      const row = document.createElement('div');
+      row.className = 'expr-row';
+
+      const dot = document.createElement('button');
+      dot.className = 'color-dot' + (item.visible ? '' : ' hidden-fn');
+      dot.style.background = item.color;
+      dot.title = item.visible ? 'Hide curve' : 'Show curve';
+      dot.textContent = item.visible ? '✓' : '';
+      dot.onclick = () => { item.visible = !item.visible; renderSidebarList(); };
+
+      const inp = document.createElement('input');
+      inp.className = 'expr-input';
+      inp.type = 'text';
+      inp.value = item.expr;
+      inp.placeholder = `f${idx + 1}(x) = ...`;
+      inp.spellcheck = false;
+      inp.autocomplete = 'off';
+      inp.onfocus = () => { lastFocusedInput = inp; };
+      inp.oninput = () => {
+        item.expr = inp.value;
+        const res = compileUniversalExpr(item.expr);
+        item.compiled = res.fn;
+        item.vars = res.vars;
+        item.err = res.err;
+        errEl.textContent = item.err ? '⚠ ' + item.err : '';
+        errEl.style.display = item.err ? 'block' : 'none';
+
+        // Check if new parameter variables appeared
+        let paramChanged = false;
+        res.vars.forEach(v => {
+          if (typeof eqParams[v] !== 'number') { eqParams[v] = 1.0; paramChanged = true; }
+        });
+        if (paramChanged) renderSidebarList();
+        updateEqStats();
+      };
+
+      row.appendChild(dot);
+      row.appendChild(inp);
+
+      if (eqFunctions.length > 1) {
+        const del = document.createElement('button');
+        del.className = 'del-btn';
+        del.textContent = '✕';
+        del.title = 'Remove function';
+        del.onclick = () => {
+          eqFunctions = eqFunctions.filter(f => f.id !== item.id);
+          if (activeIntegrateFnId === item.id && eqFunctions.length) activeIntegrateFnId = eqFunctions[0].id;
+          recompileAllFunctions();
+        };
+        row.appendChild(del);
+      }
+
+      card.appendChild(row);
+
+      const errEl = document.createElement('div');
+      errEl.className = 'expr-err';
+      errEl.style.display = item.err ? 'block' : 'none';
+      errEl.textContent = item.err ? '⚠ ' + item.err : '';
+      card.appendChild(errEl);
+
+      const meta = document.createElement('div');
+      meta.className = 'expr-meta';
+
+      const intBtn = document.createElement('button');
+      intBtn.className = 'int-badge' + (isInt ? ' on' : '');
+      intBtn.textContent = isInt ? '∫ Integrating' : '∫ Integrate This';
+      intBtn.onclick = () => {
+        activeIntegrateFnId = item.id;
+        renderSidebarList();
+        updateEqStats();
+      };
+
+      const y0Val = evalFnItem(item, 0);
+      const valSpan = document.createElement('span');
+      valSpan.className = 'expr-val';
+      valSpan.textContent = y0Val !== null ? `f(0) = ${y0Val.toFixed(2)}` : '';
+
+      meta.appendChild(intBtn);
+      meta.appendChild(valSpan);
+      card.appendChild(meta);
+      list.appendChild(card);
+    });
+
+    // Render Auto-Detected Parameter Sliders (a, b, c, k, etc.)
+    Object.keys(eqParams).forEach(vName => {
+      const pBox = document.createElement('div');
+      pBox.className = 'param-box';
+
+      const top = document.createElement('div');
+      top.className = 'param-top';
+      const lbl = document.createElement('span');
+      lbl.innerHTML = `Parameter <b>${vName}</b> = <b id="pval-${vName}">${eqParams[vName].toFixed(2)}</b>`;
+
+      const playBtn = document.createElement('button');
+      playBtn.className = 'icon-btn' + (paramAnimTimers[vName] ? ' on' : '');
+      playBtn.style.padding = '2px 8px';
+      playBtn.textContent = paramAnimTimers[vName] ? '❚❚' : '▶';
+      playBtn.onclick = () => {
+        if (paramAnimTimers[vName]) {
+          cancelAnimationFrame(paramAnimTimers[vName]);
+          delete paramAnimTimers[vName];
+          renderSidebarList();
+        } else {
+          let dir = 1;
+          const tick = () => {
+            eqParams[vName] += dir * 0.03;
+            if (eqParams[vName] > 5) { eqParams[vName] = 5; dir = -1; }
+            if (eqParams[vName] < -5) { eqParams[vName] = -5; dir = 1; }
+            const sl = document.getElementById('psl-' + vName);
+            const vl = document.getElementById('pval-' + vName);
+            if (sl) sl.value = eqParams[vName];
+            if (vl) vl.textContent = eqParams[vName].toFixed(2);
+            updateEqStats();
+            paramAnimTimers[vName] = requestAnimationFrame(tick);
+          };
+          paramAnimTimers[vName] = requestAnimationFrame(tick);
+          renderSidebarList();
+        }
+      };
+
+      top.appendChild(lbl);
+      top.appendChild(playBtn);
+
+      const sl = document.createElement('input');
+      sl.type = 'range';
+      sl.id = 'psl-' + vName;
+      sl.min = '-5';
+      sl.max = '5';
+      sl.step = '0.05';
+      sl.value = eqParams[vName];
+      sl.style.width = '100%';
+      sl.oninput = () => {
+        eqParams[vName] = parseFloat(sl.value);
+        const vl = document.getElementById('pval-' + vName);
+        if (vl) vl.textContent = eqParams[vName].toFixed(2);
+        updateEqStats();
+      };
+
+      pBox.appendChild(top);
+      pBox.appendChild(sl);
+      list.appendChild(pBox);
+    });
+  }
+
+  let lastFocusedInput = null;
+  $('btn-add-fn').onclick = () => {
+    const color = FN_COLORS[(nextFnId - 1) % FN_COLORS.length];
+    eqFunctions.push({ id: nextFnId++, expr: 'cos(x)', color, visible: true, compiled: null, vars: [], err: '' });
+    recompileAllFunctions();
+  };
+
+  $('btn-toggle-kp').onclick = () => {
+    $('math-keypad').classList.toggle('open');
+    $('btn-toggle-kp').classList.toggle('on');
+  };
+
+  $('math-keypad').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const ins = b.dataset.ins;
+    const target = lastFocusedInput || document.querySelector('#expr-list .expr-input');
+    if (!target) return;
+    const start = target.selectionStart || target.value.length;
+    const end = target.selectionEnd || target.value.length;
+    target.value = target.value.slice(0, start) + ins + target.value.slice(end);
+    target.focus();
+    target.setSelectionRange(start + ins.length, start + ins.length);
+    target.dispatchEvent(new Event('input'));
+  };
+
+  function eqRectHeight(item, x0, dx, m) {
+    if (m === 'left')  return evalFnItem(item, x0);
+    if (m === 'right') return evalFnItem(item, x0 + dx);
+    if (m === 'mid')   return evalFnItem(item, x0 + dx / 2);
+    let best = null;
+    for (let k = 0; k <= 8; k++) {
+      const v = evalFnItem(item, x0 + dx * (k / 8));
+      if (v === null) continue;
+      if (best === null || (m === 'low' ? v < best : v > best)) best = v;
+    }
+    return best;
+  }
+
+  function updateEqStats() {
+    if (activeMode !== 'eq') return;
+    const item = eqFunctions.find(f => f.id === activeIntegrateFnId) || eqFunctions[0];
+    if (!item || !item.compiled || item.err) {
+      ['rArea','ref','err'].forEach(id => $(id).textContent = '—');
+      $('hud-formula').style.display = 'none';
+      return;
+    }
+
+    const N = modeState.eq.n, m = modeState.eq.method;
+    const dx = (eqB - eqA) / N;
+    let sum = 0;
+    for (let i = 0; i < N; i++) {
+      const h = eqRectHeight(item, eqA + i * dx, dx, m);
+      if (h !== null) sum += h * dx;
+    }
+
+    // Simpson's exact reference
+    const S = 1600, h = (eqB - eqA) / S;
+    let exact = 0;
+    for (let i = 0; i <= S; i++) {
+      const y = evalFnItem(item, eqA + i * h);
+      if (y !== null) exact += ((i === 0 || i === S) ? 1 : (i % 2 ? 4 : 2)) * y;
+    }
+    exact *= h / 3;
+    const errPct = Math.abs(exact) > 1e-7 ? (Math.abs(sum - exact) / Math.abs(exact)) * 100 : Math.abs(sum - exact) * 100;
+
+    $('hud-formula').style.display = 'block';
+    $('hud-formula').style.color = '#d6eeff';
+    $('hud-formula').textContent = `∫ [${eqA.toFixed(2)} → ${eqB.toFixed(2)}] (${item.expr}) dx  ≈  ${sum.toFixed(4)}   ·   n = ${N}`;
+    $('rArea').textContent = sum.toFixed(4);
+    $('ref').textContent   = exact.toFixed(4);
+    $('err').textContent   = errPct.toFixed(2) + '%';
+  }
+
+  $('eq-a-sl').oninput = e => {
+    eqA = parseFloat(e.target.value);
+    if (eqA >= eqB) { eqB = Math.min(8, eqA + 0.25); $('eq-b-sl').value = eqB; $('eq-b-v').textContent = eqB.toFixed(2); }
+    $('eq-a-v').textContent = eqA.toFixed(2);
+    updateEqStats();
+  };
+  $('eq-b-sl').oninput = e => {
+    eqB = parseFloat(e.target.value);
+    if (eqB <= eqA) { eqA = Math.max(-8, eqB - 0.25); $('eq-a-sl').value = eqA; $('eq-a-v').textContent = eqA.toFixed(2); }
+    $('eq-b-v').textContent = eqB.toFixed(2);
+    updateEqStats();
+  };
+
+  $('eq-chips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const target = eqFunctions.find(f => f.id === activeIntegrateFnId) || eqFunctions[0];
+    if (target) target.expr = b.dataset.eq;
+    eqA = parseFloat(b.dataset.a);
+    eqB = parseFloat(b.dataset.b);
+    $('eq-a-sl').value = Math.max(-8, Math.min(7.5, eqA)); $('eq-a-v').textContent = eqA.toFixed(2);
+    $('eq-b-sl').value = Math.max(-7.5, Math.min(8, eqB)); $('eq-b-v').textContent = eqB.toFixed(2);
+    eqView = { cx: (eqA + eqB) / 2, cy: 1.0, scale: 52 };
+    recompileAllFunctions();
+  };
+
+  // Desmos Viewport Zoom & Reset Buttons
+  $('eq-zoom-in').onclick = () => {
+    const next = eqView.scale * 1.28;
+    eqView.scale = Math.min(400, Number.isFinite(next) ? next : 52);
+  };
+  $('eq-zoom-out').onclick = () => {
+    const next = eqView.scale / 1.28;
+    eqView.scale = Math.max(10, Number.isFinite(next) ? next : 52);
+  };
+  $('eq-reset-view').onclick = () => { eqView = { cx: 1.5, cy: 1.0, scale: 52 }; };
+
+  // Desmos Canvas Mouse/Touch Pan, Cursor-Centered Wheel Zoom, and Draggable Limits (a & b)
+  function screenToMathEq(sx, sy) {
+    const We = dims.eq.w, He = dims.eq.h;
+    return {
+      x: eqView.cx + (sx - We / 2) / eqView.scale,
+      y: eqView.cy - (sy - He / 2) / eqView.scale
+    };
+  }
+  function mathToScreenEq(mx, my) {
+    const We = dims.eq.w, He = dims.eq.h;
+    return {
+      x: We / 2 + (mx - eqView.cx) * eqView.scale,
+      y: He / 2 - (my - eqView.cy) * eqView.scale
+    };
+  }
+
+  cvEq.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = cvEq.getBoundingClientRect();
+    const mx = e.clientX - r.left, my = e.clientY - r.top;
+    const before = screenToMathEq(mx, my);
+    const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+    const nextScale = Math.max(8, Math.min(600, eqView.scale * factor));
+    eqView.scale = Number.isFinite(nextScale) ? nextScale : 52;
+    const after = screenToMathEq(mx, my);
+    const nextCx = eqView.cx + (before.x - after.x);
+    const nextCy = eqView.cy + (before.y - after.y);
+    if (Number.isFinite(nextCx)) eqView.cx = nextCx;
+    if (Number.isFinite(nextCy)) eqView.cy = nextCy;
+  }, { passive: false });
+
+  cvEq.addEventListener('pointerdown', e => {
+    cvEq.setPointerCapture(e.pointerId);
+    const r = cvEq.getBoundingClientRect();
+    const sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const pA = mathToScreenEq(eqA, 0), pB = mathToScreenEq(eqB, 0);
+
+    // Check if grabbing Limit Handle a or Limit Handle b on the X-axis
+    if (Math.hypot(sx - pA.x, sy - pA.y) < 16) {
+      eqPointer.mode = 'dragA';
+      cvEq.style.cursor = 'ew-resize';
+      return;
+    }
+    if (Math.hypot(sx - pB.x, sy - pB.y) < 16) {
+      eqPointer.mode = 'dragB';
+      cvEq.style.cursor = 'ew-resize';
+      return;
+    }
+
+    eqPointer.mode = 'pan';
+    eqPointer.startX = sx;
+    eqPointer.startY = sy;
+    eqPointer.startCx = eqView.cx;
+    eqPointer.startCy = eqView.cy;
+    cvEq.style.cursor = 'grabbing';
+  });
+
+  cvEq.addEventListener('pointermove', e => {
+    const r = cvEq.getBoundingClientRect();
+    const sx = e.clientX - r.left, sy = e.clientY - r.top;
+    eqPointer.x = sx;
+    eqPointer.y = sy;
+    eqPointer.inside = true;
+
+    if (eqPointer.mode === 'dragA') {
+      const m = screenToMathEq(sx, sy);
+      eqA = Math.min(eqB - 0.1, Math.round(m.x * 20) / 20);
+      $('eq-a-sl').value = Math.max(-8, Math.min(7.5, eqA));
+      $('eq-a-v').textContent = eqA.toFixed(2);
+      updateEqStats();
+      return;
+    }
+    if (eqPointer.mode === 'dragB') {
+      const m = screenToMathEq(sx, sy);
+      eqB = Math.max(eqA + 0.1, Math.round(m.x * 20) / 20);
+      $('eq-b-sl').value = Math.max(-7.5, Math.min(8, eqB));
+      $('eq-b-v').textContent = eqB.toFixed(2);
+      updateEqStats();
+      return;
+    }
+    if (eqPointer.mode === 'pan') {
+      const nextCx = eqPointer.startCx - (sx - eqPointer.startX) / eqView.scale;
+      const nextCy = eqPointer.startCy + (sy - eqPointer.startY) / eqView.scale;
+      if (Number.isFinite(nextCx)) eqView.cx = nextCx;
+      if (Number.isFinite(nextCy)) eqView.cy = nextCy;
+      return;
+    }
+
+    // Hover cursor feedback near draggable limit handles
+    const pA = mathToScreenEq(eqA, 0), pB = mathToScreenEq(eqB, 0);
+    if (Math.hypot(sx - pA.x, sy - pA.y) < 16 || Math.hypot(sx - pB.x, sy - pB.y) < 16) {
+      cvEq.style.cursor = 'ew-resize';
+    } else {
+      cvEq.style.cursor = 'grab';
+    }
+  });
+
+  const endEqPointer = () => { eqPointer.mode = null; cvEq.style.cursor = 'grab'; };
+  cvEq.addEventListener('pointerup', endEqPointer);
+  cvEq.addEventListener('pointercancel', endEqPointer);
+  cvEq.addEventListener('pointerleave', () => { eqPointer.inside = false; eqPointer.mode = null; });
+
+  function niceGridStep(scale) {
+    const safeScale = Math.max(4, Math.min(2000, Number.isFinite(scale) ? scale : 52));
+    const raw = Math.max(1e-4, 75 / safeScale);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    if (norm < 1.5) return mag;
+    if (norm < 3.5) return 2 * mag;
+    if (norm < 7.5) return 5 * mag;
+    return 10 * mag;
+  }
+
+  function renderEqFrame() {
+    const We = dims.eq.w, He = dims.eq.h;
+    if (!We || !He) return;
+    if (!Number.isFinite(eqView.cx)) eqView.cx = 1.5;
+    if (!Number.isFinite(eqView.cy)) eqView.cy = 1.0;
+    if (!Number.isFinite(eqView.scale) || eqView.scale <= 0) eqView.scale = 52;
+    ctxE.clearRect(0, 0, We, He);
+
+    const topLeft = screenToMathEq(0, 0);
+    const botRight = screenToMathEq(We, He);
+    const xMin = topLeft.x, xMax = botRight.x;
+    const yMax = topLeft.y, yMin = botRight.y;
+
+    // 1. Adaptive Desmos Grid Lines & Axis Labels (strictly capped line counts)
+    const step = niceGridStep(eqView.scale);
+    const subStep = Math.max(1e-4, step / 5);
+    ctxE.lineWidth = 1;
+    const showEqAxes = !$('chk-eq-axes') || $('chk-eq-axes').checked;
+
+    // Minor grid (strictly bounded iteration count)
+    ctxE.strokeStyle = 'rgba(120, 150, 255, 0.05)';
+    const xSubStartIdx = Math.max(-2000, Math.floor(xMin / subStep));
+    const xSubEndIdx = Math.min(xSubStartIdx + 120, Math.min(2000, Math.ceil(xMax / subStep)));
+    for (let idx = xSubStartIdx; idx <= xSubEndIdx; idx++) {
+      const gx = idx * subStep;
+      const sx = mathToScreenEq(gx, 0).x;
+      if (Number.isFinite(sx)) { ctxE.beginPath(); ctxE.moveTo(sx, 0); ctxE.lineTo(sx, He); ctxE.stroke(); }
+    }
+    const ySubStartIdx = Math.max(-2000, Math.floor(yMin / subStep));
+    const ySubEndIdx = Math.min(ySubStartIdx + 120, Math.min(2000, Math.ceil(yMax / subStep)));
+    for (let idx = ySubStartIdx; idx <= ySubEndIdx; idx++) {
+      const gy = idx * subStep;
+      const sy = mathToScreenEq(0, gy).y;
+      if (Number.isFinite(sy)) { ctxE.beginPath(); ctxE.moveTo(0, sy); ctxE.lineTo(We, sy); ctxE.stroke(); }
+    }
+
+    // Major grid & numbers (strictly bounded iteration count)
+    const origin = mathToScreenEq(0, 0);
+    ctxE.font = '600 11px "JetBrains Mono", monospace';
+    const xMajStartIdx = Math.max(-500, Math.floor(xMin / step));
+    const xMajEndIdx = Math.min(xMajStartIdx + 50, Math.min(500, Math.ceil(xMax / step)));
+    for (let idx = xMajStartIdx; idx <= xMajEndIdx; idx++) {
+      const gx = idx * step;
+      const sx = mathToScreenEq(gx, 0).x;
+      if (!Number.isFinite(sx)) continue;
+      ctxE.strokeStyle = 'rgba(120, 150, 255, 0.14)';
+      ctxE.beginPath(); ctxE.moveTo(sx, 0); ctxE.lineTo(sx, He); ctxE.stroke();
+      if (showEqAxes && Math.abs(gx) >= step * 1e-4) {
+        const labelY = Math.max(16, Math.min(He - 8, origin.y + 15));
+        ctxE.fillStyle = '#8c98bd';
+        ctxE.fillText(Number(gx.toFixed(4)), sx - 10, labelY);
+      }
+    }
+    const yMajStartIdx = Math.max(-500, Math.floor(yMin / step));
+    const yMajEndIdx = Math.min(yMajStartIdx + 50, Math.min(500, Math.ceil(yMax / step)));
+    for (let idx = yMajStartIdx; idx <= yMajEndIdx; idx++) {
+      const gy = idx * step;
+      const sy = mathToScreenEq(0, gy).y;
+      if (!Number.isFinite(sy)) continue;
+      ctxE.strokeStyle = 'rgba(120, 150, 255, 0.14)';
+      ctxE.beginPath(); ctxE.moveTo(0, sy); ctxE.lineTo(We, sy); ctxE.stroke();
+      if (showEqAxes && Math.abs(gy) >= step * 1e-4) {
+        const labelX = Math.max(8, Math.min(We - 34, origin.x + 8));
+        ctxE.fillStyle = '#8c98bd';
+        ctxE.fillText(Number(gy.toFixed(4)), labelX, sy + 4);
+      }
+    }
+
+    // Main X & Y Axes
+    if (showEqAxes) {
+      ctxE.strokeStyle = 'rgba(215, 232, 255, 0.45)';
+      ctxE.lineWidth = 1.7;
+      if (origin.y >= 0 && origin.y <= He) { ctxE.beginPath(); ctxE.moveTo(0, origin.y); ctxE.lineTo(We, origin.y); ctxE.stroke(); }
+      if (origin.x >= 0 && origin.x <= We) { ctxE.beginPath(); ctxE.moveTo(origin.x, 0); ctxE.lineTo(origin.x, He); ctxE.stroke(); }
+    }
+
+    // 2. Riemann Rectangles for the Active Integrated Function
+    const intItem = eqFunctions.find(f => f.id === activeIntegrateFnId) || eqFunctions[0];
+    if (intItem && intItem.visible && intItem.compiled && !intItem.err) {
+      const N = modeState.eq.n, m = modeState.eq.method;
+      const dx = (eqB - eqA) / N;
+      const yZero = origin.y;
+
+      for (let i = 0; i < N; i++) {
+        const x0 = eqA + i * dx;
+        const h = eqRectHeight(intItem, x0, dx, m);
+        if (h === null) continue;
+        const p1 = mathToScreenEq(x0, h);
+        const p2 = mathToScreenEq(x0 + dx, 0);
+        const left = Math.min(p1.x, p2.x), width = Math.abs(p2.x - p1.x);
+        const top = Math.min(yZero, p1.y), height = Math.abs(p1.y - yZero);
+
+        ctxE.fillStyle = h >= 0 ? 'rgba(77, 225, 255, 0.30)' : 'rgba(255, 107, 139, 0.30)';
+        ctxE.strokeStyle = h >= 0 ? 'rgba(93, 255, 176, 0.85)' : 'rgba(255, 184, 77, 0.85)';
+        ctxE.lineWidth = 1.1;
+        ctxE.fillRect(left, top, width, height);
+        if (width > 3) ctxE.strokeRect(left + 0.5, top + 0.5, width - 1, height - 1);
+      }
+    }
+
+    // 3. Plot All Visible Functions & Detect Notable Points (Roots & Y-Intercepts)
+    const notablePts = [];
+    const samples = Math.min(420, Math.max(180, Math.round(We * 0.75)));
+    const ySpan = Math.max(1e-3, yMax - yMin);
+    for (let fIdx = 0; fIdx < eqFunctions.length; fIdx++) {
+      const item = eqFunctions[fIdx];
+      if (!item || !item.visible || !item.compiled || item.err) continue;
+
+      // Y-intercept
+      const y0 = evalFnItem(item, 0);
+      if (y0 !== null && y0 >= yMin && y0 <= yMax) {
+        notablePts.push({ x: 0, y: y0, color: item.color, label: `(0, ${y0.toFixed(2)})` });
+      }
+
+      ctxE.save();
+      ctxE.strokeStyle = item.color;
+      ctxE.lineWidth = item.id === activeIntegrateFnId ? 3.2 : 2.3;
+      ctxE.beginPath();
+      let penDown = false, prevX = null, prevY = null;
+      for (let i = 0; i <= samples; i++) {
+        const x = xMin + (i / samples) * (xMax - xMin);
+        const y = evalFnItem(item, x);
+        if (y === null || y < yMin - ySpan * 2 || y > yMax + ySpan * 2) {
+          penDown = false; prevX = null; prevY = null; continue;
+        }
+        // Root sign-change detection
+        if (prevY !== null && ((prevY < 0 && y >= 0) || (prevY > 0 && y <= 0)) && Math.abs(y - prevY) < ySpan * 0.5) {
+          const denom = y - prevY;
+          if (Math.abs(denom) > 1e-12) {
+            const rx = prevX - prevY * (x - prevX) / denom;
+            if (notablePts.length < 24 && Number.isFinite(rx)) notablePts.push({ x: rx, y: 0, color: item.color, label: `(${rx.toFixed(2)}, 0)` });
+          }
+        }
+        const pt = mathToScreenEq(x, y);
+        if (!Number.isFinite(pt.x) || !Number.isFinite(pt.y)) {
+          penDown = false; prevX = null; prevY = null; continue;
+        }
+        if (!penDown) { ctxE.moveTo(pt.x, pt.y); penDown = true; }
+        else ctxE.lineTo(pt.x, pt.y);
+        prevX = x; prevY = y;
+      }
+      ctxE.stroke();
+      ctxE.restore();
+    }
+
+    // Draw Notable Points (Roots / Intercepts)
+    notablePts.forEach(np => {
+      const sp = mathToScreenEq(np.x, np.y);
+      ctxE.fillStyle = 'rgba(255,255,255,.78)';
+      ctxE.beginPath(); ctxE.arc(sp.x, sp.y, 3.8, 0, Math.PI * 2); ctxE.fill();
+    });
+
+    // 4. Draggable Integration Limit Handles (a and b) on X-Axis
+    [ { val: eqA, lbl: 'a', col: '#5dffb0' }, { val: eqB, lbl: 'b', col: '#ffb84d' } ].forEach(lim => {
+      const sp = mathToScreenEq(lim.val, 0);
+      ctxE.save();
+      ctxE.setLineDash([5, 5]);
+      ctxE.strokeStyle = lim.col;
+      ctxE.lineWidth = 1.5;
+      ctxE.beginPath(); ctxE.moveTo(sp.x, 0); ctxE.lineTo(sp.x, He); ctxE.stroke();
+      ctxE.setLineDash([]);
+
+      ctxE.fillStyle = lim.col;
+      ctxE.beginPath(); ctxE.arc(sp.x, sp.y, 8, 0, Math.PI * 2); ctxE.fill();
+      ctxE.fillStyle = '#050d1a';
+      ctxE.font = '800 11px Inter, sans-serif';
+      ctxE.fillText(lim.lbl, sp.x - 3.5, sp.y + 3.5);
+      ctxE.restore();
+    });
+
+    // 5. Desmos-Style Curve Trace & Snap Tooltip on Hover
+    if (eqPointer.inside && !eqPointer.mode) {
+      let bestSnap = null, bestDist = 26;
+      const mouseMath = screenToMathEq(eqPointer.x, eqPointer.y);
+
+      // Snap to notable points first
+      notablePts.forEach(np => {
+        const sp = mathToScreenEq(np.x, np.y);
+        const d = Math.hypot(sp.x - eqPointer.x, sp.y - eqPointer.y);
+        if (d < 16) { bestDist = d; bestSnap = { sx: sp.x, sy: sp.y, x: np.x, y: np.y, color: np.color }; }
+      });
+
+      // Otherwise snap to nearest visible curve at cursor X
+      if (!bestSnap) {
+        eqFunctions.forEach(item => {
+          if (!item.visible || !item.compiled || item.err) return;
+          const y = evalFnItem(item, mouseMath.x);
+          if (y === null) return;
+          const sp = mathToScreenEq(mouseMath.x, y);
+          const d = Math.abs(sp.y - eqPointer.y);
+          if (d < bestDist) {
+            bestDist = d;
+            bestSnap = { sx: sp.x, sy: sp.y, x: mouseMath.x, y, color: item.color };
+          }
+        });
+      }
+
+      if (bestSnap) {
+        ctxE.save();
+        ctxE.fillStyle = bestSnap.color;
+        ctxE.strokeStyle = '#fff';
+        ctxE.lineWidth = 2;
+        ctxE.beginPath(); ctxE.arc(bestSnap.sx, bestSnap.sy, 5.5, 0, Math.PI * 2); ctxE.fill(); ctxE.stroke();
+
+        const txt = `(${bestSnap.x.toFixed(3)}, ${bestSnap.y.toFixed(3)})`;
+        ctxE.font = '700 12px "JetBrains Mono", monospace';
+        const tw = ctxE.measureText(txt).width + 18;
+        const tx = Math.min(bestSnap.sx + 12, We - tw - 8);
+        const ty = Math.max(bestSnap.sy - 32, 54);
+        ctxE.fillStyle = 'rgba(8,13,28,.94)';
+        ctxE.beginPath(); ctxE.roundRect(tx, ty, tw, 26, 8); ctxE.fill();
+        ctxE.strokeStyle = bestSnap.color; ctxE.lineWidth = 1; ctxE.stroke();
+        ctxE.fillStyle = '#eef2ff';
+        ctxE.fillText(txt, tx + 9, ty + 17);
+        ctxE.restore();
+      }
+    }
+  }
+
+  // Initialize Desmos sidebar & equations
+  recompileAllFunctions();
+
+  // =========================================================================
+  // UNIFIED 60FPS ANIMATION LOOP
+  // =========================================================================
+  // UNIFIED 60FPS ANIMATION LOOP (Guarded against slow frames / long runs)
+  // =========================================================================
+  let lastT = performance.now();
+  let loopScheduled = false;
+  function loop(now) {
+    loopScheduled = false;
+    const frameStart = performance.now();
+    const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+    lastT = now;
+
+    try {
+      if (activeMode === 'draw' && dims.draw.w > 0 && dims.draw.h > 0) {
+        renderDrawFrame(now / 1000);
+      } else if (activeMode === 'trig' && dims.trig.w > 0 && dims.trig.h > 0) {
+        renderTrigFrame(dt);
+      } else if (activeMode === 'eq' && dims.eq.w > 0 && dims.eq.h > 0) {
+        renderEqFrame();
+      }
+    } catch (err) {
+      console.warn('Frame render guard:', err);
+    }
+
+    const elapsed = performance.now() - frameStart;
+    if (!loopScheduled) {
+      loopScheduled = true;
+      if (elapsed > 80) {
+        setTimeout(() => { loopScheduled = false; requestAnimationFrame(loop); }, 16);
+      } else {
+        requestAnimationFrame(loop);
+      }
+    }
+  }
+  loopScheduled = true;
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html></selection-tag>
