@@ -2,7 +2,7 @@
 
 An interactive calculus, trigonometry, and graphing working model by Yuvraj.
 
-🔗 Live demo: https://yuvrajprogrammer.github.io/riemann-studio/
+🔗 Live demo: https://yuvrajprogrammer.github.io/Riemann-studio/
 
 About
 
